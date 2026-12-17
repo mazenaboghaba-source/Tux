@@ -22,6 +22,8 @@ button.secondary{background:#333;color:#eee}
 button.danger{background:#8b3030;color:white}
 button.add-size{background:#315c3b;color:white}
 button.remove-size{width:auto;padding:8px 14px;background:#8b3030;color:white;margin:0}
+button.invoice-btn{background:#b99748;color:#111}
+button.whatsapp{background:#217c45;color:white}
 label{display:block;color:#d8bd79;margin-top:10px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .size-row{display:flex;align-items:center;gap:8px}
@@ -34,7 +36,41 @@ label{display:block;color:#d8bd79;margin-top:10px}
 .hidden{display:none!important}
 .good{color:#8ddd9b}
 #message{padding:10px;color:#e5c56f}
-@media(max-width:480px){main{padding:10px}}
+
+/* تصميم الفاتورة */
+.invoice-paper{
+ background:#fff;color:#222;border:3px solid #c5a34f;
+ border-radius:12px;padding:22px;margin:12px 0;
+}
+.invoice-head{text-align:center;border-bottom:2px solid #c5a34f;padding-bottom:15px}
+.invoice-logo{font-size:38px;font-weight:bold;color:#a17d2d;letter-spacing:5px}
+.invoice-head small{color:#555}
+.invoice-number{background:#171717;color:#e0bd63;padding:12px;border-radius:8px;text-align:center;margin:15px 0}
+.invoice-number strong{font-size:20px}
+.invoice-section{border-bottom:1px solid #ddd;padding:12px 0}
+.invoice-section h3{color:#99752b;margin:0 0 10px}
+.invoice-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed #ddd}
+.invoice-row span:first-child{color:#666}
+.invoice-total{background:#171717;color:white;border-radius:8px;padding:12px;margin-top:12px}
+.invoice-total .invoice-row{border-color:#555}
+.invoice-total .invoice-row span:last-child{color:#e0bd63;font-weight:bold}
+.invoice-footer{text-align:center;color:#555;font-size:13px;padding-top:15px}
+.invoice-actions{display:flex;gap:8px}
+.invoice-actions button{flex:1}
+
+@media(max-width:480px){
+ main{padding:10px}
+ .invoice-paper{padding:13px}
+ .invoice-actions{flex-direction:column;gap:0}
+}
+@media print{
+ body{background:white!important;color:#222!important}
+ body *{visibility:hidden!important}
+ #invoice,#invoice *{visibility:visible!important}
+ #invoice{display:block!important;position:absolute;top:0;right:0;width:100%;margin:0;padding:0}
+ #invoice .invoice-actions,#invoice h2{display:none!important}
+ .invoice-paper{border:2px solid #c5a34f!important;margin:0;border-radius:0}
+}
 </style>
 </head>
 <body>
@@ -83,29 +119,21 @@ label{display:block;color:#d8bd79;margin-top:10px}
  <div class="card">
   <h3 class="gold">إضافة موديل ومقاساته</h3>
   <p class="muted">اكتب بيانات الموديل مرة واحدة، واضغط إضافة مقاس كلما احتجت خانة جديدة. كل مقاس سيتحفظ كقطعة مستقلة.</p>
-
   <label>الكود الأساسي للموديل</label>
   <input id="sCode" placeholder="مثال: BLK">
-
   <label>اسم الموديل</label>
   <input id="sName" placeholder="مثال: كلاسيك أسود">
-
   <label>اللون</label>
   <input id="sColor" placeholder="اللون">
-
   <label>مقاسات البدلة</label>
   <div id="sizesContainer"></div>
   <button type="button" class="add-size" onclick="addSizeField()">＋ إضافة مقاس جديد</button>
-
   <label>سعر الإيجار لكل قطعة</label>
   <input id="sPrice" type="number" min="0" placeholder="سعر الإيجار">
-
   <label>ملاحظات</label>
   <textarea id="sNotes" placeholder="ملاحظات"></textarea>
-
   <button onclick="addSuit()">حفظ الموديل والمقاسات</button>
  </div>
-
  <div class="card">
   <h3 class="gold">قائمة قطع البدلات</h3>
   <div id="suitList"></div>
@@ -141,14 +169,11 @@ label{display:block;color:#d8bd79;margin-top:10px}
    <label>العنوان</label>
    <input id="newCustomerAddress" placeholder="العنوان">
   </div>
-
   <label>1- اختر موديل البدلة</label>
   <select id="rModel"><option value="">اختر الموديل</option></select>
-
   <label>2- اختر المقاس المتاح</label>
   <select id="rSize" disabled><option value="">اختر الموديل أولًا</option></select>
   <div id="sizeInfo" class="muted"></div>
-
   <label>تاريخ الاستلام</label>
   <input id="rDate" type="date">
   <label>تاريخ التسليم</label>
@@ -175,6 +200,17 @@ label{display:block;color:#d8bd79;margin-top:10px}
  <h2>سجل العقود</h2>
  <div class="card"><div id="rentalList"></div></div>
 </section>
+
+<section id="invoice" class="hidden">
+ <h2>فاتورة TUX</h2>
+ <div class="invoice-actions">
+  <button onclick="window.print()">طباعة الفاتورة</button>
+  <button class="whatsapp" onclick="sendInvoiceWhatsApp()">إرسال واتساب</button>
+ </div>
+ <div id="invoiceContent"></div>
+ <button class="secondary" onclick="show('rentals')">العودة للعقود</button>
+</section>
+
 </main>
 </div>
 
@@ -184,6 +220,7 @@ const SUPABASE_KEY="sb_publishable_wunmcDTg8lZmyD15KXpmDA_5OS4G3q0";
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let allSuits=[],allCustomers=[],allRentals=[];
+let currentInvoiceText="";
 const $=id=>document.getElementById(id);
 const val=id=>$(id).value.trim();
 const num=id=>$(id).value===""?0:Number($(id).value);
@@ -214,9 +251,7 @@ function addSizeField(value=""){
 
 function resetSizeFields(){
  $("sizesContainer").innerHTML="";
- addSizeField();
- addSizeField();
- addSizeField();
+ addSizeField();addSizeField();addSizeField();
 }
 
 function show(id){
@@ -275,53 +310,21 @@ function updateDashboard(){
 }
 
 async function addSuit(){
- const code=val("sCode");
- const name=val("sName");
- const color=val("sColor");
- const sizes=[...document.querySelectorAll(".suit-size-input")]
-  .map(input=>input.value.trim()).filter(Boolean);
-
- if(!code||!name){
-  message("اكتب الكود الأساسي واسم الموديل");
-  return;
- }
- if(!sizes.length){
-  message("أضف مقاسًا واحدًا على الأقل");
-  return;
- }
- if(sizes.some(s=>!Number.isFinite(Number(s))||Number(s)<=0)){
-  message("راجع المقاسات المدخلة");
-  return;
- }
- if(new Set(sizes).size!==sizes.length){
-  message("لا تكرر نفس المقاس في الموديل");
-  return;
- }
-
+ const code=val("sCode"),name=val("sName"),color=val("sColor");
+ const sizes=[...document.querySelectorAll(".suit-size-input")].map(input=>input.value.trim()).filter(Boolean);
+ if(!code||!name){message("اكتب الكود الأساسي واسم الموديل");return}
+ if(!sizes.length){message("أضف مقاسًا واحدًا على الأقل");return}
+ if(sizes.some(s=>!Number.isFinite(Number(s))||Number(s)<=0)){message("راجع المقاسات المدخلة");return}
+ if(new Set(sizes).size!==sizes.length){message("لا تكرر نفس المقاس في الموديل");return}
  const rows=sizes.map(size=>({
-  code:`${code}-${size}`,
-  name,
-  color,
-  size,
-  rental_price:num("sPrice"),
-  status:"available",
-  notes:val("sNotes")
+  code:`${code}-${size}`,name,color,size,
+  rental_price:num("sPrice"),status:"available",notes:val("sNotes")
  }));
-
  const newCodes=rows.map(x=>x.code.toLowerCase());
  const existingCodes=allSuits.map(x=>String(x.code||"").toLowerCase());
-
- if(newCodes.some(x=>existingCodes.includes(x))){
-  message("يوجد كود مسجل من قبل. غيّر الكود الأساسي أو راجع المقاسات.");
-  return;
- }
-
+ if(newCodes.some(x=>existingCodes.includes(x))){message("يوجد كود مسجل من قبل. غيّر الكود الأساسي أو راجع المقاسات.");return}
  const {error}=await db.from("suits").insert(rows);
- if(error){
-  message("لم يتم حفظ المقاسات: "+error.message);
-  return;
- }
-
+ if(error){message("لم يتم حفظ المقاسات: "+error.message);return}
  ["sCode","sName","sColor","sPrice","sNotes"].forEach(id=>$(id).value="");
  resetSizeFields();
  message("تم حفظ "+sizes.length+" قطعة بالمقاسات: "+sizes.join("، "));
@@ -372,12 +375,10 @@ function modelKey(s){
 function fillRentalOptions(){
  $("rCustomer").innerHTML='<option value="">اختر عميل مسجل</option>'+
  allCustomers.map(c=>`<option value="${esc(c.id)}">${esc(c.name)} - ${esc(c.phone)}</option>`).join("");
-
  const available=allSuits.filter(isAvailable);
  const models=[...new Map(available.map(s=>[modelKey(s),s])).values()];
  $("rModel").innerHTML='<option value="">اختر الموديل المتاح</option>'+
  models.map(s=>`<option value="${esc(modelKey(s))}">${esc(s.name)} - ${esc(s.color||"بدون لون")}</option>`).join("");
-
  $("rSize").innerHTML='<option value="">اختر الموديل أولًا</option>';
  $("rSize").disabled=true;
  $("sizeInfo").textContent="";
@@ -401,9 +402,7 @@ $("rSize").addEventListener("change",()=>{
 async function createRental(){
  let customerId=val("rCustomer");
  const suitId=val("rSize");
-
  if(!suitId){message("اختر موديل البدلة ثم المقاس");return}
-
  if($("newCustomerBox").classList.contains("hidden")){
   if(!customerId){message("اختر عميلًا أو أضف عميلًا جديدًا");return}
  }else{
@@ -416,46 +415,26 @@ async function createRental(){
   customerId=data.id;
   allCustomers.unshift(data);
  }
-
  const suit=allSuits.find(s=>s.id===suitId);
  if(!suit||!isAvailable(suit)){message("المقاس المحدد لم يعد متاحًا");return}
-
  const rentalDate=val("rDate"),dueDate=val("rDue");
  if(!rentalDate||!dueDate){message("حدد تاريخ الاستلام والتسليم");return}
  if(dueDate<rentalDate){message("تاريخ التسليم يجب أن يكون بعد الاستلام");return}
-
  const price=num("rPrice"),deposit=num("rDeposit"),paid=num("rPaid");
- if(price<0||deposit<0||paid<0||deposit>price||paid>price){
-  message("راجع المبالغ المدخلة");return;
- }
-
+ if(price<0||deposit<0||paid<0||deposit>price||paid>price){message("راجع المبالغ المدخلة");return}
  const contractNumber="TUX-"+Date.now();
  const row={
-  contract_number:contractNumber,
-  customer_id:customerId,
-  suit_id:suitId,
-  rental_date:rentalDate,
-  due_date:dueDate,
-  rental_price:price,
-  deposit:deposit,
-  paid_amount:paid,
-  waist:num("rWaist")||null,
-  thigh:num("rThigh")||null,
-  length:num("rLength")||null,
-  notes:val("rNotes"),
-  status:"active"
+  contract_number:contractNumber,customer_id:customerId,suit_id:suitId,
+  rental_date:rentalDate,due_date:dueDate,rental_price:price,
+  deposit:deposit,paid_amount:paid,waist:num("rWaist")||null,
+  thigh:num("rThigh")||null,length:num("rLength")||null,
+  notes:val("rNotes"),status:"active"
  };
-
  const {error}=await db.from("rentals").insert([row]);
  if(error){message("لم يتم حفظ العقد: "+error.message);return}
-
  const {error:updateError}=await db.from("suits").update({status:"rented"}).eq("id",suitId);
- if(updateError){
-  message("تم حفظ العقد، لكن تعذر تحديث حالة المقاس: "+updateError.message);
- }else{
-  message("تم حفظ العقد "+contractNumber+" بالمقاس "+suit.size);
- }
-
+ if(updateError){message("تم حفظ العقد، لكن تعذر تحديث حالة المقاس: "+updateError.message)}
+ else{message("تم حفظ العقد "+contractNumber+" بالمقاس "+suit.size)}
  $("newCustomerBox").classList.add("hidden");
  ["newCustomerName","newCustomerPhone","newCustomerAddress","rDate","rDue","rPrice","rDeposit","rPaid","rWaist","rThigh","rLength","rNotes"].forEach(id=>$(id).value="");
  $("rCustomer").value="";
@@ -481,9 +460,98 @@ function renderRentals(){
    <div class="muted">الاستلام: ${esc(r.rental_date)} | التسليم: ${esc(r.due_date)}</div>
    <div>الإجمالي: ${esc(r.rental_price)} | المدفوع: ${esc(r.paid_amount)} | المتبقي: ${remaining}</div>
    <div class="${active?"gold":"good"}">${active?"عقد نشط":"مكتمل"}</div>
+   <button class="invoice-btn" onclick="showInvoice('${esc(r.id)}')">عرض الفاتورة</button>
    ${active?`<button class="danger" onclick="returnSuit('${esc(r.id)}','${esc(r.suit_id)}')">تأكيد استلام البدلة وإغلاق العقد</button>`:""}
   </div>`;
  }).join("")||"لا توجد عقود حتى الآن";
+}
+
+/* إنشاء الفاتورة من بيانات العقد المحفوظة */
+function showInvoice(rentalId){
+ const r=allRentals.find(x=>x.id===rentalId);
+ if(!r){message("لم يتم العثور على العقد");return}
+ const c=allCustomers.find(x=>x.id===r.customer_id);
+ const s=allSuits.find(x=>x.id===r.suit_id);
+ const total=Number(r.rental_price||0);
+ const deposit=Number(r.deposit||0);
+ const paid=Number(r.paid_amount||0);
+ const remaining=Math.max(0,total-paid);
+
+ const customerName=c?.name||"غير معروف";
+ const phone=c?.phone||"غير مسجل";
+ const suitName=s?.name||"غير معروف";
+ const size=s?.size||"غير معروف";
+ const suitCode=s?.code||"";
+ const color=s?.color||"";
+
+ currentInvoiceText=
+`♛ TUX SUIT
+فاتورة تأجير بدل
+رقم العقد: ${r.contract_number}
+العميل: ${customerName}
+الهاتف: ${phone}
+البدلة: ${suitName}
+اللون: ${color}
+المقاس: ${size}
+كود القطعة: ${suitCode}
+تاريخ الاستلام: ${r.rental_date}
+تاريخ التسليم: ${r.due_date}
+الإجمالي: ${total}
+العربون: ${deposit}
+إجمالي المدفوع: ${paid}
+المتبقي: ${remaining}
+TUX - منوف، طريق السرساوية، أمام مطعم تستو
+01025627799`;
+
+ $("invoiceContent").innerHTML=`
+ <div class="invoice-paper">
+  <div class="invoice-head">
+   <div class="invoice-logo">♛ TUX</div>
+   <strong>SUIT RENTAL</strong><br>
+   <small>تأجير بدل رجالي</small>
+  </div>
+  <div class="invoice-number">
+   <div>فاتورة إيجار رقم</div>
+   <strong>${esc(r.contract_number)}</strong>
+  </div>
+  <div class="invoice-section">
+   <h3>بيانات العميل</h3>
+   <div class="invoice-row"><span>اسم العميل</span><b>${esc(customerName)}</b></div>
+   <div class="invoice-row"><span>رقم الهاتف</span><b>${esc(phone)}</b></div>
+   <div class="invoice-row"><span>العنوان</span><b>${esc(c?.address||"—")}</b></div>
+  </div>
+  <div class="invoice-section">
+   <h3>تفاصيل البدلة</h3>
+   <div class="invoice-row"><span>الموديل</span><b>${esc(suitName)}</b></div>
+   <div class="invoice-row"><span>اللون</span><b>${esc(color||"—")}</b></div>
+   <div class="invoice-row"><span>المقاس</span><b>${esc(size)}</b></div>
+   <div class="invoice-row"><span>كود القطعة</span><b>${esc(suitCode)}</b></div>
+  </div>
+  <div class="invoice-section">
+   <h3>مواعيد الإيجار</h3>
+   <div class="invoice-row"><span>تاريخ الاستلام</span><b>${esc(r.rental_date)}</b></div>
+   <div class="invoice-row"><span>تاريخ التسليم</span><b>${esc(r.due_date)}</b></div>
+  </div>
+  <div class="invoice-total">
+   <div class="invoice-row"><span>إجمالي الإيجار</span><span>${total}</span></div>
+   <div class="invoice-row"><span>العربون</span><span>${deposit}</span></div>
+   <div class="invoice-row"><span>إجمالي المدفوع</span><span>${paid}</span></div>
+   <div class="invoice-row"><span>المبلغ المتبقي</span><span>${remaining}</span></div>
+  </div>
+  ${r.notes?`<div class="invoice-section"><h3>ملاحظات</h3><div>${esc(r.notes)}</div></div>`:""}
+  <div class="invoice-footer">
+   <strong>شكرًا لاختياركم TUX</strong>
+   <p>منوف - طريق السرساوية - أمام مطعم تستو</p>
+   <p>للتواصل: 01025627799</p>
+  </div>
+ </div>`;
+ show("invoice");
+}
+
+function sendInvoiceWhatsApp(){
+ if(!currentInvoiceText){message("افتح الفاتورة أولًا");return}
+ const url="https://wa.me/?text="+encodeURIComponent(currentInvoiceText);
+ window.open(url,"_blank");
 }
 
 async function returnSuit(rentalId,suitId){
