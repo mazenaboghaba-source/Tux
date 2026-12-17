@@ -348,17 +348,43 @@ if(id==="accounts")loadAccounts();
 if(id==="home")renderDueAlerts();
 if(id==="settings")renderSuitEditor();
 }
+
 async function login(){
+const email=val("email");
+const password=$("password").value;
 $("loginMessage").textContent="جارٍ تسجيل الدخول...";
-const {error}=await db.auth.signInWithPassword({email:val("email"),password:$("password").value});
-if(error){$("loginMessage").textContent="تعذر الدخول: "+error.message;return;}
+if(!email||!password){
+$("loginMessage").textContent="اكتب البريد الإلكتروني وكلمة المرور";
+return;
+}
+try{
+const {data,error}=await db.auth.signInWithPassword({email,password});
+if(error){
+$("loginMessage").textContent="تعذر الدخول: "+error.message;
+return;
+}
+if(!data.session){
+$("loginMessage").textContent="لم يتم إنشاء جلسة دخول. راجع بيانات الحساب.";
+return;
+}
+$("loginMessage").textContent="تم تسجيل الدخول، جارٍ تحميل البرنامج...";
 await startApp();
+}catch(e){
+$("loginMessage").textContent="حدث خطأ أثناء الدخول: "+(e.message||e);
+console.error(e);
 }
+}
+
 async function logout(){await db.auth.signOut();location.reload();}
+
 async function startApp(){
-$("login").classList.add("hidden");$("app").classList.remove("hidden");
-await refreshAll();await loadTUXSettings();show("home");
+$("login").classList.add("hidden");
+$("app").classList.remove("hidden");
+await refreshAll();
+await loadTUXSettings();
+show("home");
 }
+
 async function refreshAll(){
 const [s,c,r,p]=await Promise.all([
 db.from("suits").select("*").order("created_at",{ascending:false}),
@@ -366,10 +392,22 @@ db.from("customers").select("*").order("created_at",{ascending:false}),
 db.from("rentals").select("*").order("created_at",{ascending:false}),
 db.from("rental_payments").select("*").order("payment_date",{ascending:false})
 ]);
-if(s.error||c.error||r.error){message("خطأ تحميل البيانات: "+(s.error||c.error||r.error).message);return;}
-allSuits=s.data||[];allCustomers=c.data||[];allRentals=r.data||[];allPayments=p.data||[];
-updateDashboard();renderSuits();renderCustomers();renderRentals();fillRentalOptions();renderDueAlerts();
+if(s.error||c.error||r.error){
+message("خطأ تحميل البيانات: "+(s.error||c.error||r.error).message);
+return;
 }
+allSuits=s.data||[];
+allCustomers=c.data||[];
+allRentals=r.data||[];
+allPayments=p.data||[];
+updateDashboard();
+renderSuits();
+renderCustomers();
+renderRentals();
+fillRentalOptions();
+renderDueAlerts();
+}
+
 function updateDashboard(){
 $("totalSuits").textContent=allSuits.length;
 $("availableSuits").textContent=allSuits.filter(isAvailable).length;
@@ -389,35 +427,52 @@ if(rows.some(x=>allSuits.some(s=>(s.code||"").toLowerCase()===x.code.toLowerCase
 const {error}=await db.from("suits").insert(rows);
 if(error){message(error.message);return;}
 ["sCode","sName","sColor","sPrice","sNotes"].forEach(id=>$(id).value="");
-resetSizeFields();message("تم حفظ الموديل");await refreshAll();
+resetSizeFields();
+message("تم حفظ الموديل");
+await refreshAll();
 }
+
 function renderSuits(){
 $("suitList").innerHTML=allSuits.map(s=>`<div class="item"><b>${esc(s.name)} - مقاس ${esc(s.size)}</b><div class="muted">الكود: ${esc(s.code)} | اللون: ${esc(s.color)} | الإيجار: ${esc(s.rental_price)}</div><div class="${isAvailable(s)?"good":"gold"}">${isAvailable(s)?"متاحة":"مؤجرة"}</div></div>`).join("")||"لا توجد بدلات";
 }
+
 async function addCustomer(){
 if(!val("cName")){message("اكتب اسم العميل");return;}
 const {error}=await db.from("customers").insert([{name:val("cName"),phone:val("cPhone"),address:val("cAddress"),notes:val("cNotes")}]);
 if(error){message(error.message);return;}
 ["cName","cPhone","cAddress","cNotes"].forEach(id=>$(id).value="");
-await refreshAll();message("تم حفظ العميل");
+await refreshAll();
+message("تم حفظ العميل");
 }
+
 function renderCustomers(){
 const q=val("customerSearch").toLowerCase();
 $("customerList").innerHTML=allCustomers.filter(c=>(c.name||"").toLowerCase().includes(q)||(c.phone||"").includes(q)).map(c=>`<div class="item"><b>${esc(c.name)}</b><div class="muted">${esc(c.phone)} - ${esc(c.address)}</div></div>`).join("")||"لا يوجد عملاء";
 }
-function toggleNewCustomer(){$("newCustomerBox").classList.toggle("hidden");$("rCustomer").value="";}
+
+function toggleNewCustomer(){
+$("newCustomerBox").classList.toggle("hidden");
+$("rCustomer").value="";
+}
+
 function fillRentalOptions(){
 $("rCustomer").innerHTML='<option value="">اختر عميل مسجل</option>'+allCustomers.map(c=>`<option value="${esc(c.id)}">${esc(c.name)} - ${esc(c.phone)}</option>`).join("");
 const a=allSuits.filter(isAvailable),models=[...new Map(a.map(s=>[modelKey(s),s])).values()];
 $("rModel").innerHTML='<option value="">اختر الموديل المتاح</option>'+models.map(s=>`<option value="${esc(modelKey(s))}">${esc(s.name)} - ${esc(s.color||"بدون لون")}</option>`).join("");
 }
+
 $("rModel").addEventListener("change",()=>{
 const k=$("rModel").value,s=allSuits.filter(x=>isAvailable(x)&&modelKey(x)===k);
 $("rSize").disabled=!k;
 $("rSize").innerHTML='<option value="">اختر المقاس</option>'+s.map(x=>`<option value="${esc(x.id)}">${esc(x.size)} - ${esc(x.code)}</option>`).join("");
-$("sizeInfo").textContent=s.map(x=>x.size).join("، ");$("rPrice").value="";
+$("sizeInfo").textContent=s.map(x=>x.size).join("، ");
+$("rPrice").value="";
 });
-$("rSize").addEventListener("change",()=>{const s=allSuits.find(x=>x.id===$("rSize").value);if(s)$("rPrice").value=s.rental_price||"";});
+
+$("rSize").addEventListener("change",()=>{
+const s=allSuits.find(x=>x.id===$("rSize").value);
+if(s)$("rPrice").value=s.rental_price||"";
+});
 
 async function createRental(){
 let customerId=val("rCustomer"),suitId=val("rSize");
@@ -425,17 +480,23 @@ if(!suitId){message("اختر المقاس");return;}
 if(!$("newCustomerBox").classList.contains("hidden")){
 if(!val("newCustomerName")){message("اكتب اسم العميل");return;}
 const {data,error}=await db.from("customers").insert([{name:val("newCustomerName"),phone:val("newCustomerPhone"),address:val("newCustomerAddress")}]).select().single();
-if(error){message(error.message);return;}customerId=data.id;
+if(error){message(error.message);return;}
+customerId=data.id;
 }else if(!customerId){message("اختر العميل");return;}
+
 const suit=allSuits.find(s=>s.id===suitId);
 if(!suit||!isAvailable(suit)){message("المقاس لم يعد متاحًا");return;}
+
 const rd=val("rDate"),dd=val("rDue"),price=num("rPrice"),deposit=num("rDeposit"),paid=num("rPaid");
 if(!rd||!dd||dd<rd){message("راجع مواعيد الاستلام والتسليم");return;}
 if(price<0||deposit<0||paid<0||deposit>price||paid>price){message("راجع المبالغ");return;}
+
 const contractNumber="TUX-"+Date.now();
 const row={contract_number:contractNumber,customer_id:customerId,suit_id:suitId,rental_date:rd,due_date:dd,rental_price:price,deposit,paid_amount:paid,waist:num("rWaist")||null,thigh:num("rThigh")||null,length:num("rLength")||null,notes:val("rNotes"),status:"active"};
+
 const {data:r,error}=await db.from("rentals").insert([row]).select().single();
 if(error){message(error.message);return;}
+
 if(paid>0){
 const {error:e}=await db.from("rental_payments").insert([{rental_id:r.id,amount:paid,payment_date:rd,notes:"الدفعة عند إنشاء العقد"}]);
 if(e)message("تم العقد لكن تعذر حفظ الدفعة: "+e.message);
@@ -443,11 +504,14 @@ if(e)message("تم العقد لكن تعذر حفظ الدفعة: "+e.message);
 await db.from("suits").update({status:"rented"}).eq("id",suitId);
 message("تم حفظ العقد "+contractNumber);
 $("newCustomerBox").classList.add("hidden");
-await refreshAll();show("rentals");
+await refreshAll();
+show("rentals");
 }
+
 function paymentHistory(id){
 return allPayments.filter(p=>p.rental_id===id).map(p=>`<div class="muted">دفعة ${money(p.amount)} - ${esc(p.payment_date)}</div>`).join("")||'<div class="muted">لا توجد دفعات تفصيلية</div>';
 }
+
 function renderRentals(){
 $("rentalList").innerHTML=allRentals.map(r=>{
 const c=allCustomers.find(x=>x.id===r.customer_id),s=allSuits.find(x=>x.id===r.suit_id);
@@ -464,6 +528,7 @@ ${active?`<button class="danger" onclick="returnSuit('${esc(r.id)}','${esc(r.sui
 </div>`;
 }).join("")||"لا توجد عقود";
 }
+
 async function addPayment(id){
 const r=allRentals.find(x=>x.id===id);if(!r)return;
 const rem=Number(r.rental_price||0)-Number(r.paid_amount||0);
@@ -476,13 +541,16 @@ const {error:e}=await db.from("rentals").update({paid_amount:Number(r.paid_amoun
 if(e){message("سجلت الدفعة لكن لم يتحدث إجمالي المدفوع: "+e.message);return;}
 await refreshAll();
 }
+
 async function returnSuit(rid,sid){
 if(!confirm("تأكيد استلام البدلة وإغلاق العقد؟"))return;
 const {error}=await db.from("rentals").update({status:"completed",returned_at:new Date().toISOString()}).eq("id",rid);
 if(error){message(error.message);return;}
 const {error:e}=await db.from("suits").update({status:"available"}).eq("id",sid);
-if(e)message(e.message);await refreshAll();
+if(e)message(e.message);
+await refreshAll();
 }
+
 function renderDueAlerts(){
 const days=Number(settings.notification_settings?.days??1),d=new Date();d.setDate(d.getDate()+days);
 const target=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -496,6 +564,7 @@ return `<div class="alert"><b class="gold">${esc(c?.name||"")}</b><div>الها�
 <div>التسليم: ${esc(r.due_date)} | العقد: ${esc(r.contract_number)}</div></div>`;
 }).join("")||"لا توجد تنبيهات لهذا اليوم المحدد";
 }
+
 function showInvoice(id){
 const r=allRentals.find(x=>x.id===id);if(!r)return;
 const c=allCustomers.find(x=>x.id===r.customer_id),s=allSuits.find(x=>x.id===r.suit_id);
@@ -504,6 +573,7 @@ const total=Number(r.rental_price||0),paid=Number(r.paid_amount||0),rem=Math.max
 currentInvoicePhone=String(c?.phone||"").replace(/\D/g,"");
 if(currentInvoicePhone.startsWith("0"))currentInvoicePhone="20"+currentInvoicePhone.slice(1);
 else if(currentInvoicePhone.startsWith("1"))currentInvoicePhone="20"+currentInvoicePhone;
+
 currentInvoiceText=`♛ ${st.name||"TUX SUIT"}
 ${iv.title||"فاتورة تأجير بدل"}
 رقم العقد: ${r.contract_number}
@@ -517,10 +587,12 @@ ${iv.title||"فاتورة تأجير بدل"}
 المدفوع: ${paid}
 المتبقي: ${rem}
 ${st.address||"منوف - طريق السرساوية - أمام مطعم تستو"}
-${st.phone||"01025627799}`;
+${st.phone||"01025627799"}`;
+
 const address=iv.showAddress===false?"":`<p>${esc(st.address||"منوف - طريق السرساوية - أمام مطعم تستو")}</p>`;
 const phone=iv.showPhone===false?"":`<p>للتواصل: ${esc(st.phone||"01025627799")}</p>`;
 const logo=st.logo?`<img src="${esc(st.logo)}" style="max-width:110px;max-height:80px">`:"";
+
 $("invoiceContent").innerHTML=`<div class="invoice-paper">
 <div class="invoice-head">${logo}<div class="invoice-logo">♛ ${esc(st.name||"TUX")}</div><strong>SUIT RENTAL</strong></div>
 <div class="invoice-number">${esc(iv.title||"فاتورة تأجير بدل")}<br><strong>${esc(r.contract_number)}</strong></div>
@@ -531,16 +603,20 @@ $("invoiceContent").innerHTML=`<div class="invoice-paper">
 <div class="invoice-footer"><b>${esc(iv.footer||"شكرًا لاختياركم TUX")}</b>${address}${phone}</div></div>`;
 show("invoice");
 }
+
 function sendInvoiceWhatsApp(){
 if(!currentInvoiceText){message("افتح الفاتورة أولًا");return;}
 if(!currentInvoicePhone||currentInvoicePhone.length<12){message("رقم الهاتف غير صحيح");return;}
 location.href="https://wa.me/"+currentInvoicePhone+"?text="+encodeURIComponent(currentInvoiceText);
 }
+
 function printInvoice(){
 const w=window.open("","_blank");if(!w){message("اسمح بالنوافذ المنبثقة");return;}
 w.document.write('<html lang="ar" dir="rtl"><meta charset="UTF-8"><title>TUX Invoice</title><body>'+ $("invoiceContent").innerHTML+'</body></html>');
-w.document.close();setTimeout(()=>w.print(),500);
+w.document.close();
+setTimeout(()=>w.print(),500);
 }
+
 async function loadAccounts(){
 const from=val("reportFrom"),to=val("reportTo");
 let rq=db.from("rentals").select("rental_date,paid_amount,rental_price"),eq=db.from("expenses").select("*").order("expense_date",{ascending:false});
@@ -552,43 +628,67 @@ allExpenses=e.data||[];
 const inc=(r.data||[]).reduce((a,x)=>a+Number(x.paid_amount||0),0);
 const exp=allExpenses.reduce((a,x)=>a+Number(x.amount||0),0);
 const rem=(r.data||[]).reduce((a,x)=>a+Math.max(0,Number(x.rental_price||0)-Number(x.paid_amount||0)),0);
-$("reportIncome").textContent=money(inc);$("reportExpenses").textContent=money(exp);
-$("reportNet").textContent=money(inc-exp);$("reportRemaining").textContent=money(rem);renderExpenses();
+$("reportIncome").textContent=money(inc);
+$("reportExpenses").textContent=money(exp);
+$("reportNet").textContent=money(inc-exp);
+$("reportRemaining").textContent=money(rem);
+renderExpenses();
 }
-function resetReport(){$("reportFrom").value="";$("reportTo").value="";loadAccounts();}
+
+function resetReport(){
+$("reportFrom").value="";
+$("reportTo").value="";
+loadAccounts();
+}
+
 async function addExpense(){
 const title=val("eTitle"),amount=num("eAmount");
 if(!title||amount<=0){message("راجع اسم المصروف والمبلغ");return;}
 const {error}=await db.from("expenses").insert([{title,category:val("eCategory"),amount,expense_date:val("eDate")||today(),notes:val("eNotes")}]);
 if(error){message(error.message);return;}
-["eTitle","eAmount","eNotes"].forEach(id=>$(id).value="");await loadAccounts();message("تم حفظ المصروف");
+["eTitle","eAmount","eNotes"].forEach(id=>$(id).value="");
+await loadAccounts();
+message("تم حفظ المصروف");
 }
+
 function renderExpenses(){
 $("expenseList").innerHTML=allExpenses.map(e=>`<div class="item"><b>${esc(e.title)}</b><div>${esc(e.category)} - ${money(e.amount)} - ${esc(e.expense_date)}</div><button class="danger" onclick="deleteExpense('${esc(e.id)}')">حذف المصروف</button></div>`).join("")||"لا توجد مصروفات";
 }
+
 async function deleteExpense(id){
 if(!confirm("حذف المصروف؟"))return;
 const {error}=await db.from("expenses").delete().eq("id",id);
-if(error){message(error.message);return;}await loadAccounts();
+if(error){message(error.message);return;}
+await loadAccounts();
 }
 
 async function loadTUXSettings(){
-const {data:{user}}=await db.auth.getUser();if(!user)return;
+const {data:{user}}=await db.auth.getUser();
+if(!user)return;
 const {data,error}=await db.from("tux_settings").select("*").eq("user_id",user.id).maybeSingle();
 if(error){message("تعذر تحميل الإعدادات: "+error.message);return;}
 settings=data||{};
 const st=settings.store_settings||{},iv=settings.invoice_settings||{},ss=settings.section_settings||{},nt=settings.notification_settings||{},ap=settings.appearance_settings||{};
 $("setStoreName").value=st.name||"TUX SUIT";
 $("setAddress").value=st.address||"منوف - طريق السرساوية - أمام مطعم تستو";
-$("setPhone").value=st.phone||"01025627799";$("setLogo").value=st.logo||"";
-$("setInvoiceTitle").value=iv.title||"فاتورة تأجير بدل";$("setInvoiceFooter").value=iv.footer||"شكرًا لاختياركم TUX";
-$("invoiceShowAddress").checked=iv.showAddress!==false;$("invoiceShowPhone").checked=iv.showPhone!==false;
-$("setShowSuits").checked=ss.suits!==false;$("setShowCustomers").checked=ss.customers!==false;
-$("setShowRentals").checked=ss.rentals!==false;$("setShowAccounts").checked=ss.accounts!==false;
-$("setReminderDays").value=String(nt.days??1);$("setTheme").value=ap.theme||"gold";applySettings();
+$("setPhone").value=st.phone||"01025627799";
+$("setLogo").value=st.logo||"";
+$("setInvoiceTitle").value=iv.title||"فاتورة تأجير بدل";
+$("setInvoiceFooter").value=iv.footer||"شكرًا لاختياركم TUX";
+$("invoiceShowAddress").checked=iv.showAddress!==false;
+$("invoiceShowPhone").checked=iv.showPhone!==false;
+$("setShowSuits").checked=ss.suits!==false;
+$("setShowCustomers").checked=ss.customers!==false;
+$("setShowRentals").checked=ss.rentals!==false;
+$("setShowAccounts").checked=ss.accounts!==false;
+$("setReminderDays").value=String(nt.days??1);
+$("setTheme").value=ap.theme||"gold";
+applySettings();
 }
+
 async function saveTUXSettings(){
-const {data:{user}}=await db.auth.getUser();if(!user){message("سجل الدخول أولًا");return;}
+const {data:{user}}=await db.auth.getUser();
+if(!user){message("سجل الدخول أولًا");return;}
 const obj={
 user_id:user.id,
 store_settings:{name:val("setStoreName"),address:val("setAddress"),phone:val("setPhone"),logo:val("setLogo")},
@@ -600,8 +700,11 @@ updated_at:new Date().toISOString()
 };
 const {error}=await db.from("tux_settings").upsert(obj,{onConflict:"user_id"});
 if(error){message("تعذر حفظ الإعدادات: "+error.message);return;}
-settings=obj;applySettings();message("تم حفظ إعدادات TUX");
+settings=obj;
+applySettings();
+message("تم حفظ إعدادات TUX");
 }
+
 function applySettings(){
 const st=settings.store_settings||{},theme=settings.appearance_settings?.theme;
 $("homeAddress").textContent=st.address||"منوف - طريق السرساوية - أمام مطعم تستو";
@@ -611,9 +714,11 @@ const ss=settings.section_settings||{};
 document.querySelectorAll("nav [data-section]").forEach(b=>b.classList.toggle("hidden",ss[b.dataset.section]===false));
 renderDueAlerts();
 }
+
 function renderSuitEditor(){
 $("settingsSuitEditor").innerHTML=allSuits.map(s=>`<div class="item"><b>${esc(s.code)} - ${esc(s.name)} / ${esc(s.size)}</b><button onclick="editSuit('${esc(s.id)}')">تعديل هذه القطعة</button></div>`).join("")||"لا توجد قطع مسجلة";
 }
+
 async function editSuit(id){
 const s=allSuits.find(x=>x.id===id);if(!s)return;
 const name=prompt("اسم الموديل",s.name||"");if(name===null)return;
@@ -623,8 +728,11 @@ const price=prompt("سعر الإيجار",s.rental_price||0);if(price===null)re
 const code=prompt("كود القطعة",s.code||"");if(code===null)return;
 const {error}=await db.from("suits").update({name,color,size,rental_price:Number(price),code}).eq("id",id);
 if(error){message("تعذر تعديل القطعة: "+error.message);return;}
-await refreshAll();renderSuitEditor();message("تم تعديل بيانات البدلة");
+await refreshAll();
+renderSuitEditor();
+message("تم تعديل بيانات البدلة");
 }
+
 async function backupTUX(){
 const tables=["suits","customers","rentals","rental_payments","expenses","tux_settings"];
 const backup={name:"TUX SUIT BACKUP",created_at:new Date().toISOString(),data:{}};
@@ -634,36 +742,60 @@ let rows=[],from=0;
 while(true){
 const {data,error}=await db.from(t).select("*").range(from,from+999);
 if(error)throw Error(t+": "+error.message);
-rows=rows.concat(data||[]);if(!data||data.length<1000)break;from+=1000;
+rows=rows.concat(data||[]);
+if(!data||data.length<1000)break;
+from+=1000;
 }
 backup.data[t]=rows;
 }
 const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
 const url=URL.createObjectURL(blob),a=document.createElement("a");
-a.href=url;a.download="TUX-Backup-"+today()+".json";a.click();URL.revokeObjectURL(url);
+a.href=url;
+a.download="TUX-Backup-"+today()+".json";
+a.click();
+URL.revokeObjectURL(url);
 message("تم تنزيل النسخة الاحتياطية");
-}catch(e){message("فشل النسخ: "+e.message);}
+}catch(e){
+message("فشل النسخ: "+e.message);
 }
+}
+
 async function restoreTUX(){
-const file=$("restoreFile").files[0];if(!file){message("اختر ملف النسخة الاحتياطية");return;}
+const file=$("restoreFile").files[0];
+if(!file){message("اختر ملف النسخة الاحتياطية");return;}
 if(!confirm("سيتم دمج سجلات النسخة مع البيانات الحالية دون حذفها. هل تريد المتابعة؟"))return;
 try{
 const backup=JSON.parse(await file.text()),order=["customers","suits","rentals","rental_payments","expenses","tux_settings"];
 if(!backup.data)throw Error("ملف النسخة غير صالح");
 for(const t of order){
-const rows=backup.data[t];if(!Array.isArray(rows)||!rows.length)continue;
+const rows=backup.data[t];
+if(!Array.isArray(rows)||!rows.length)continue;
 const {error}=await db.from(t).upsert(rows);
 if(error)throw Error(t+": "+error.message);
 }
-await refreshAll();await loadTUXSettings();message("تم دمج النسخة الاحتياطية");
-}catch(e){message("تعذرت الاستعادة: "+e.message);}
+await refreshAll();
+await loadTUXSettings();
+message("تم دمج النسخة الاحتياطية");
+}catch(e){
+message("تعذرت الاستعادة: "+e.message);
+}
 }
 
 resetSizeFields();
 $("eDate").value=today();
+
 (async()=>{
-const {data:{session}}=await db.auth.getSession();
+try{
+const {data:{session},error}=await db.auth.getSession();
+if(error){
+$("loginMessage").textContent="تعذر التحقق من الجلسة: "+error.message;
+return;
+}
 if(session)await startApp();
+}catch(e){
+$("loginMessage").textContent="خطأ في الاتصال: "+(e.message||e);
+console.error(e);
+}
 })();
 </script>
 </body>
