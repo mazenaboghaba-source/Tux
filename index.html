@@ -20,8 +20,12 @@ input,select,textarea{width:100%;padding:13px;margin:7px 0;background:#101010;co
 button{width:100%;padding:13px;background:#c5a34f;color:#111;border:0;border-radius:8px;font-size:16px;font-weight:bold;margin:7px 0}
 button.secondary{background:#333;color:#eee}
 button.danger{background:#8b3030;color:white}
+button.add-size{background:#315c3b;color:white}
+button.remove-size{width:auto;padding:8px 14px;background:#8b3030;color:white;margin:0}
 label{display:block;color:#d8bd79;margin-top:10px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.size-row{display:flex;align-items:center;gap:8px}
+.size-row input{flex:1;min-width:0}
 .stat{background:#242016;border:1px solid #78602d;padding:15px;border-radius:10px;text-align:center}
 .stat strong{display:block;font-size:25px;color:#e0bd63;margin-top:8px}
 .item{border-bottom:1px solid #393939;padding:12px 0}
@@ -77,16 +81,31 @@ label{display:block;color:#d8bd79;margin-top:10px}
 <section id="suits" class="hidden">
  <h2>إدارة البدلات والمقاسات</h2>
  <div class="card">
-  <h3 class="gold">إضافة قطعة بدلة / مقاس</h3>
-  <p class="muted">كل مقاس تسجله هنا يعتبر قطعة مستقلة في المخزون. كرر اسم الموديل لكل مقاس.</p>
-  <input id="sCode" placeholder="كود القطعة - مثال: BLK-48">
-  <input id="sName" placeholder="اسم الموديل - مثال: كلاسيك أسود">
+  <h3 class="gold">إضافة موديل ومقاساته</h3>
+  <p class="muted">اكتب بيانات الموديل مرة واحدة، واضغط إضافة مقاس كلما احتجت خانة جديدة. كل مقاس سيتحفظ كقطعة مستقلة.</p>
+
+  <label>الكود الأساسي للموديل</label>
+  <input id="sCode" placeholder="مثال: BLK">
+
+  <label>اسم الموديل</label>
+  <input id="sName" placeholder="مثال: كلاسيك أسود">
+
+  <label>اللون</label>
   <input id="sColor" placeholder="اللون">
-  <input id="sSize" placeholder="المقاس - مثال: 48">
+
+  <label>مقاسات البدلة</label>
+  <div id="sizesContainer"></div>
+  <button type="button" class="add-size" onclick="addSizeField()">＋ إضافة مقاس جديد</button>
+
+  <label>سعر الإيجار لكل قطعة</label>
   <input id="sPrice" type="number" min="0" placeholder="سعر الإيجار">
+
+  <label>ملاحظات</label>
   <textarea id="sNotes" placeholder="ملاحظات"></textarea>
-  <button onclick="addSuit()">حفظ قطعة البدلة</button>
+
+  <button onclick="addSuit()">حفظ الموديل والمقاسات</button>
  </div>
+
  <div class="card">
   <h3 class="gold">قائمة قطع البدلات</h3>
   <div id="suitList"></div>
@@ -170,7 +189,36 @@ const val=id=>$(id).value.trim();
 const num=id=>$(id).value===""?0:Number($(id).value);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-function message(t){$("message").textContent=t;setTimeout(()=>$("message").textContent="",6000)}
+function message(t){
+ $("message").textContent=t;
+ setTimeout(()=>$("message").textContent="",6000);
+}
+
+function addSizeField(value=""){
+ const row=document.createElement("div");
+ row.className="size-row";
+ const input=document.createElement("input");
+ input.type="number";
+ input.min="1";
+ input.placeholder="اكتب المقاس";
+ input.className="suit-size-input";
+ input.value=value;
+ const remove=document.createElement("button");
+ remove.type="button";
+ remove.className="remove-size";
+ remove.textContent="حذف";
+ remove.onclick=()=>row.remove();
+ row.append(input,remove);
+ $("sizesContainer").appendChild(row);
+}
+
+function resetSizeFields(){
+ $("sizesContainer").innerHTML="";
+ addSizeField();
+ addSizeField();
+ addSizeField();
+}
+
 function show(id){
  document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));
  $(id).classList.remove("hidden");
@@ -179,19 +227,26 @@ function show(id){
  if(id==="customers")renderCustomers();
  if(id==="suits")renderSuits();
 }
+
 async function login(){
  $("loginMessage").textContent="جارٍ تسجيل الدخول...";
  const {error}=await db.auth.signInWithPassword({email:val("email"),password:$("password").value});
  if(error){$("loginMessage").textContent="تعذر الدخول: "+error.message;return}
  await startApp();
 }
-async function logout(){await db.auth.signOut();location.reload()}
+
+async function logout(){
+ await db.auth.signOut();
+ location.reload();
+}
+
 async function startApp(){
  $("login").classList.add("hidden");
  $("app").classList.remove("hidden");
  await refreshAll();
  show("home");
 }
+
 async function refreshAll(){
  const [s,c,r]=await Promise.all([
   db.from("suits").select("*").order("created_at",{ascending:false}),
@@ -199,7 +254,8 @@ async function refreshAll(){
   db.from("rentals").select("*").order("created_at",{ascending:false})
  ]);
  if(s.error||c.error||r.error){
-  message("خطأ في تحميل البيانات: "+(s.error||c.error||r.error).message);return;
+  message("خطأ في تحميل البيانات: "+(s.error||c.error||r.error).message);
+  return;
  }
  allSuits=s.data||[];
  allCustomers=c.data||[];
@@ -210,37 +266,77 @@ async function refreshAll(){
  renderRentals();
  fillRentalOptions();
 }
+
 function updateDashboard(){
  $("totalSuits").textContent=allSuits.length;
- $("availableSuits").textContent=allSuits.filter(s=>s.status==="available"||s.status==="متاحة").length;
+ $("availableSuits").textContent=allSuits.filter(isAvailable).length;
  $("customerCount").textContent=allCustomers.length;
  $("activeCount").textContent=allRentals.filter(r=>r.status==="active").length;
 }
+
 async function addSuit(){
- if(!val("sCode")||!val("sName")||!val("sSize")){
-  message("اكتب كود البدلة واسم الموديل والمقاس");return;
+ const code=val("sCode");
+ const name=val("sName");
+ const color=val("sColor");
+ const sizes=[...document.querySelectorAll(".suit-size-input")]
+  .map(input=>input.value.trim()).filter(Boolean);
+
+ if(!code||!name){
+  message("اكتب الكود الأساسي واسم الموديل");
+  return;
  }
- const row={
-  code:val("sCode"),name:val("sName"),color:val("sColor"),
-  size:val("sSize"),rental_price:num("sPrice"),
-  status:"available",notes:val("sNotes")
- };
- const {error}=await db.from("suits").insert([row]);
- if(error){message("لم يتم حفظ البدلة: "+error.message);return}
- ["sCode","sName","sColor","sSize","sPrice","sNotes"].forEach(id=>$(id).value="");
- message("تم حفظ قطعة البدلة");
+ if(!sizes.length){
+  message("أضف مقاسًا واحدًا على الأقل");
+  return;
+ }
+ if(sizes.some(s=>!Number.isFinite(Number(s))||Number(s)<=0)){
+  message("راجع المقاسات المدخلة");
+  return;
+ }
+ if(new Set(sizes).size!==sizes.length){
+  message("لا تكرر نفس المقاس في الموديل");
+  return;
+ }
+
+ const rows=sizes.map(size=>({
+  code:`${code}-${size}`,
+  name,
+  color,
+  size,
+  rental_price:num("sPrice"),
+  status:"available",
+  notes:val("sNotes")
+ }));
+
+ const newCodes=rows.map(x=>x.code.toLowerCase());
+ const existingCodes=allSuits.map(x=>String(x.code||"").toLowerCase());
+
+ if(newCodes.some(x=>existingCodes.includes(x))){
+  message("يوجد كود مسجل من قبل. غيّر الكود الأساسي أو راجع المقاسات.");
+  return;
+ }
+
+ const {error}=await db.from("suits").insert(rows);
+ if(error){
+  message("لم يتم حفظ المقاسات: "+error.message);
+  return;
+ }
+
+ ["sCode","sName","sColor","sPrice","sNotes"].forEach(id=>$(id).value="");
+ resetSizeFields();
+ message("تم حفظ "+sizes.length+" قطعة بالمقاسات: "+sizes.join("، "));
  await refreshAll();
 }
+
 function renderSuits(){
  $("suitList").innerHTML=allSuits.map(s=>`
  <div class="item">
   <b>${esc(s.name)} - مقاس ${esc(s.size)}</b>
   <div class="muted">الكود: ${esc(s.code)} | اللون: ${esc(s.color)} | الإيجار: ${esc(s.rental_price)}</div>
-  <div class="${s.status==="available"||s.status==="متاحة"?"good":"gold"}">
-   ${s.status==="available"||s.status==="متاحة"?"متاحة":"مؤجرة"}
-  </div>
+  <div class="${isAvailable(s)?"good":"gold"}">${isAvailable(s)?"متاحة":"مؤجرة"}</div>
  </div>`).join("")||"لا توجد بدلات مسجلة";
 }
+
 async function addCustomer(){
  if(!val("cName")){message("اكتب اسم العميل");return}
  const {error}=await db.from("customers").insert([{
@@ -251,6 +347,7 @@ async function addCustomer(){
  message("تم حفظ العميل");
  await refreshAll();
 }
+
 function renderCustomers(){
  const q=val("customerSearch").toLowerCase();
  const list=allCustomers.filter(c=>(c.name||"").toLowerCase().includes(q)||(c.phone||"").includes(q));
@@ -258,12 +355,20 @@ function renderCustomers(){
  <div class="item"><b>${esc(c.name)}</b>
  <div class="muted">${esc(c.phone)} - ${esc(c.address)}</div></div>`).join("")||"لا يوجد عملاء";
 }
+
 function toggleNewCustomer(){
  $("newCustomerBox").classList.toggle("hidden");
  $("rCustomer").value="";
 }
-function isAvailable(s){return s.status==="available"||s.status==="متاحة"}
-function modelKey(s){return (s.name||"").trim()+"|||"+(s.color||"").trim()}
+
+function isAvailable(s){
+ return s.status==="available"||s.status==="متاحة";
+}
+
+function modelKey(s){
+ return (s.name||"").trim()+"|||"+(s.color||"").trim();
+}
+
 function fillRentalOptions(){
  $("rCustomer").innerHTML='<option value="">اختر عميل مسجل</option>'+
  allCustomers.map(c=>`<option value="${esc(c.id)}">${esc(c.name)} - ${esc(c.phone)}</option>`).join("");
@@ -277,6 +382,7 @@ function fillRentalOptions(){
  $("rSize").disabled=true;
  $("sizeInfo").textContent="";
 }
+
 $("rModel").addEventListener("change",()=>{
  const key=$("rModel").value;
  const sizes=allSuits.filter(s=>isAvailable(s)&&modelKey(s)===key);
@@ -286,13 +392,16 @@ $("rModel").addEventListener("change",()=>{
  $("sizeInfo").textContent=key?"المقاسات المتاحة لهذا الموديل: "+sizes.map(s=>s.size).join("، "):"";
  $("rPrice").value="";
 });
+
 $("rSize").addEventListener("change",()=>{
  const suit=allSuits.find(s=>s.id===$("rSize").value);
  if(suit)$("rPrice").value=suit.rental_price||"";
 });
+
 async function createRental(){
  let customerId=val("rCustomer");
  const suitId=val("rSize");
+
  if(!suitId){message("اختر موديل البدلة ثم المقاس");return}
 
  if($("newCustomerBox").classList.contains("hidden")){
@@ -356,6 +465,7 @@ async function createRental(){
  await refreshAll();
  show("rentals");
 }
+
 function renderRentals(){
  $("rentalList").innerHTML=allRentals.map(r=>{
   const c=allCustomers.find(x=>x.id===r.customer_id);
@@ -375,6 +485,7 @@ function renderRentals(){
   </div>`;
  }).join("")||"لا توجد عقود حتى الآن";
 }
+
 async function returnSuit(rentalId,suitId){
  if(!confirm("تأكيد استلام البدلة وإغلاق العقد؟"))return;
  const {error}=await db.from("rentals").update({
@@ -386,6 +497,9 @@ async function returnSuit(rentalId,suitId){
  else message("تم استلام المقاس وإغلاق العقد");
  await refreshAll();
 }
+
+resetSizeFields();
+
 (async()=>{
  const {data:{session}}=await db.auth.getSession();
  if(session)await startApp();
