@@ -5,621 +5,318 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TUX SUIT</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
-header{background:#191919;padding:22px;text-align:center;border-bottom:2px solid #c9a449}
-h1{color:#d6b45c;margin:0;font-size:32px}
-header p{color:#bbb}
-main{padding:16px;max-width:750px;margin:auto}
-h2{color:#d6b45c}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.card{background:#202020;border:1px solid #514322;border-radius:12px;padding:15px;text-align:center;margin-bottom:12px}
-.number{font-size:27px;color:#d6b45c;font-weight:bold}
-input,textarea,select{width:100%;padding:13px;margin:7px 0;background:#202020;border:1px solid #555;border-radius:8px;color:white;font-size:16px}
-button{background:#c9a449;color:#111;border:0;padding:13px;border-radius:8px;font-weight:bold;width:100%;margin-top:10px;font-size:15px}
+body{margin:0;background:#101010;color:#f5f0e5;font-family:Arial,sans-serif}
+header{background:#080808;border-bottom:1px solid #b99748;padding:18px;text-align:center}
+.logo{font-size:30px;font-weight:bold;color:#d6b45b;letter-spacing:4px}
+header small{color:#aaa}
+nav{display:flex;gap:7px;overflow:auto;padding:12px;background:#171717}
+nav button{white-space:nowrap;width:auto;margin:0}
+main{max-width:850px;margin:auto;padding:15px}
+h2{color:#d6b45b;font-size:21px}
+.card{background:#1b1b1b;border:1px solid #393226;border-radius:12px;padding:15px;margin:12px 0}
+input,select,textarea{width:100%;padding:13px;margin:7px 0;background:#101010;color:white;border:1px solid #66552e;border-radius:8px;font-size:16px}
+button{width:100%;padding:13px;background:#c5a34f;color:#111;border:0;border-radius:8px;font-size:16px;font-weight:bold;margin:7px 0;cursor:pointer}
+button.secondary{background:#333;color:#eee}
+button.danger{background:#8b3030;color:white}
 button:disabled{opacity:.5}
-.nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0}
-.nav button{margin:0}
-.nav button.active{background:#f0d27d}
+label{display:block;color:#d8bd79;margin-top:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#242016;border:1px solid #78602d;padding:15px;border-radius:10px;text-align:center}
+.stat strong{display:block;font-size:25px;color:#e0bd63;margin-top:8px}
+.item{border-bottom:1px solid #393939;padding:12px 0}
+.muted{color:#aaa;font-size:13px}
+.gold{color:#d6b45b}
 .hidden{display:none!important}
-.message{color:#d6b45c;line-height:1.8}
-.item{border-bottom:1px solid #514322;padding:13px;text-align:right;line-height:2}
-.small{font-size:13px;color:#bbb}
-footer{text-align:center;color:#888;padding:25px}
+.bad{color:#ff8888}
+.good{color:#8ddd9b}
+#message{padding:10px;color:#e5c56f}
+@media(max-width:480px){.grid{grid-template-columns:1fr 1fr}main{padding:10px}}
 </style>
 </head>
 <body>
-
 <header>
-<h1>TUX SUIT</h1>
-<p>نظام إدارة محل تأجير البدل</p>
+ <div class="logo">♛ TUX</div>
+ <small>SUIT RENTAL MANAGEMENT</small>
 </header>
 
+<section id="login" class="card" style="max-width:450px;margin:35px auto">
+ <h2>تسجيل دخول الإدارة</h2>
+ <input id="email" type="email" placeholder="البريد الإلكتروني">
+ <input id="password" type="password" placeholder="كلمة المرور">
+ <button onclick="login()">دخول</button>
+ <div id="loginMessage" class="muted"></div>
+</section>
+
+<div id="app" class="hidden">
+<nav>
+ <button onclick="show('home')">الرئيسية</button>
+ <button onclick="show('suits')">البدلات</button>
+ <button onclick="show('customers')">العملاء</button>
+ <button onclick="show('rentals')">العقود</button>
+ <button onclick="show('newRental')">＋ عقد جديد</button>
+ <button class="secondary" onclick="logout()">خروج</button>
+</nav>
 <main>
+<div id="message"></div>
 
-<section id="login">
-<h2>تسجيل دخول المدير</h2>
-<div class="card">
-<input id="email" type="email" placeholder="البريد الإلكتروني">
-<input id="password" type="password" placeholder="كلمة المرور">
-<button id="loginButton">دخول</button>
-<p id="loginMessage" class="message"></p>
-</div>
+<section id="home">
+ <h2>لوحة التحكم</h2>
+ <div class="grid">
+  <div class="stat">كل البدلات<strong id="totalSuits">0</strong></div>
+  <div class="stat">البدلات المتاحة<strong id="availableSuits">0</strong></div>
+  <div class="stat">العملاء<strong id="customerCount">0</strong></div>
+  <div class="stat">العقود النشطة<strong id="activeCount">0</strong></div>
+ </div>
+ <div class="card">
+  <h2>مرحبًا بك في TUX</h2>
+  <p>إدارة البدلات والعملاء وعقود التأجير من مكان واحد.</p>
+  <p class="muted">منوف - طريق السرساوية - أمام مطعم تستو</p>
+  <p class="muted">01025627799</p>
+ </div>
 </section>
 
-<section id="app" class="hidden">
-
-<button id="logout">تسجيل الخروج</button>
-
-<div class="nav">
-<button class="active" data-view="dashboard">الرئيسية</button>
-<button data-view="suitsSection">البدل</button>
-<button data-view="customersSection">العملاء</button>
-<button data-view="rentalsSection">عقود التأجير</button>
-</div>
-
-<section id="dashboard">
-<h2>لوحة التحكم</h2>
-<div class="cards">
-<div class="card">إجمالي البدل<div class="number" id="total">0</div></div>
-<div class="card">البدل المتاحة<div class="number" id="available">0</div></div>
-<div class="card">العملاء<div class="number" id="customerCount">0</div></div>
-<div class="card">العقود<div class="number" id="rentalCount">0</div></div>
-</div>
-<h2>بيانات المحل</h2>
-<div class="card">
-<strong>TUX SUIT</strong>
-<p>منوف – طريق السرساوية – أمام مطعم تستو</p>
-<p>01025627799</p>
-</div>
+<section id="suits" class="hidden">
+ <h2>إدارة البدلات</h2>
+ <div class="card">
+  <h3 class="gold">إضافة بدلة جديدة</h3>
+  <input id="sCode" placeholder="كود البدلة">
+  <input id="sName" placeholder="اسم أو موديل البدلة">
+  <input id="sColor" placeholder="اللون">
+  <input id="sSize" placeholder="المقاس العام">
+  <input id="sPrice" type="number" min="0" placeholder="سعر الإيجار">
+  <textarea id="sNotes" placeholder="ملاحظات"></textarea>
+  <button onclick="addSuit()">حفظ البدلة</button>
+ </div>
+ <div class="card"><h3 class="gold">قائمة البدلات</h3><div id="suitList"></div></div>
 </section>
 
-<section id="suitsSection" class="hidden">
-<h2>إضافة بدلة جديدة</h2>
-<div class="card">
-<input id="code" placeholder="كود البدلة">
-<input id="name" placeholder="اسم أو موديل البدلة">
-<input id="color" placeholder="اللون">
-<input id="size" placeholder="المقاس العام">
-<input id="price" type="number" min="0" placeholder="سعر الإيجار">
-<select id="suitStatus">
-<option value="available">متاحة</option>
-<option value="rented">مؤجرة</option>
-<option value="maintenance">صيانة</option>
-</select>
-<textarea id="notes" placeholder="ملاحظات"></textarea>
-<button id="add">حفظ البدلة</button>
-<p id="statusMessage" class="message"></p>
-</div>
-<h2>البدل المسجلة</h2>
-<div class="card" id="suits">جاري التحميل...</div>
+<section id="customers" class="hidden">
+ <h2>العملاء</h2>
+ <div class="card">
+  <input id="cName" placeholder="اسم العميل">
+  <input id="cPhone" type="tel" placeholder="رقم الهاتف">
+  <input id="cAddress" placeholder="العنوان">
+  <textarea id="cNotes" placeholder="ملاحظات"></textarea>
+  <button onclick="addCustomer()">حفظ العميل</button>
+ </div>
+ <div class="card"><input id="customerSearch" placeholder="بحث باسم العميل أو الهاتف" oninput="renderCustomers()"><div id="customerList"></div></div>
 </section>
 
-<section id="customersSection" class="hidden">
-<h2>إضافة عميل جديد</h2>
-<div class="card">
-<input id="customerName" placeholder="اسم العميل">
-<input id="customerPhone" type="tel" placeholder="رقم الهاتف">
-<input id="customerAddress" placeholder="العنوان">
-<textarea id="customerNotes" placeholder="ملاحظات"></textarea>
-<button id="addCustomer">حفظ العميل</button>
-<p id="customerMessage" class="message"></p>
-</div>
-<h2>العملاء المسجلون</h2>
-<div class="card">
-<input id="customerSearch" placeholder="بحث بالاسم أو الهاتف">
-<div id="customers"></div>
-</div>
+<section id="newRental" class="hidden">
+ <h2>إنشاء عقد تأجير جديد</h2>
+ <div class="card">
+  <label>العميل</label>
+  <select id="rCustomer"><option value="">اختر عميل مسجل</option></select>
+  <button type="button" class="secondary" onclick="toggleNewCustomer()">＋ إضافة عميل جديد من العقد</button>
+  <div id="newCustomerBox" class="hidden">
+   <label>اسم العميل الجديد *</label>
+   <input id="newCustomerName" placeholder="اكتب اسم العميل">
+   <label>رقم الهاتف</label>
+   <input id="newCustomerPhone" type="tel" placeholder="رقم الهاتف">
+   <label>العنوان</label>
+   <input id="newCustomerAddress" placeholder="العنوان">
+  </div>
+
+  <label>البدلة</label>
+  <select id="rSuit"><option value="">اختر البدلة المتاحة</option></select>
+  <label>تاريخ الاستلام</label>
+  <input id="rDate" type="date">
+  <label>تاريخ التسليم</label>
+  <input id="rDue" type="date">
+  <label>سعر الإيجار</label>
+  <input id="rPrice" type="number" min="0" placeholder="الإجمالي">
+  <label>العربون</label>
+  <input id="rDeposit" type="number" min="0" value="0" placeholder="العربون">
+  <label>المبلغ المدفوع</label>
+  <input id="rPaid" type="number" min="0" value="0" placeholder="المبلغ المدفوع">
+  <div class="grid">
+   <div><label>مقاس الوسط</label><input id="rWaist" type="number" placeholder="اختياري"></div>
+   <div><label>مقاس الفخذ</label><input id="rThigh" type="number" placeholder="اختياري"></div>
+  </div>
+  <label>الطول</label>
+  <input id="rLength" type="number" placeholder="اختياري">
+  <label>ملاحظات العقد</label>
+  <textarea id="rNotes" placeholder="ملاحظات"></textarea>
+  <button onclick="createRental()">حفظ العقد</button>
+ </div>
 </section>
 
-<section id="rentalsSection" class="hidden">
-<h2>إنشاء عقد تأجير جديد</h2>
-<div class="card">
-<label>العميل</label>
-<select id="rCustomer">
-<option value="">اختر العميل</option>
-</select>
-
-<label>البدلة</label>
-<select id="rSuit">
-<option value="">اختر البدلة</option>
-</select>
-
-<label>تاريخ التأجير</label>
-<input id="rDate" type="date">
-
-<label>موعد التسليم</label>
-<input id="dueDate" type="date">
-
-<label>سعر الإيجار</label>
-<input id="rPrice" type="number" min="0" placeholder="سعر الإيجار">
-
-<label>العربون</label>
-<input id="deposit" type="number" min="0" value="0">
-
-<label>المبلغ المدفوع</label>
-<input id="paid" type="number" min="0" value="0">
-
-<h2>المقاسات (اختياري)</h2>
-<input id="waist" type="number" step="0.1" placeholder="الوسط">
-<input id="thigh" type="number" step="0.1" placeholder="الفخذ">
-<input id="length" type="number" step="0.1" placeholder="الطول">
-
-<textarea id="rNotes" placeholder="ملاحظات العقد"></textarea>
-
-<button id="createRental">حفظ عقد التأجير</button>
-<p id="rMessage" class="message"></p>
-</div>
-
-<h2>العقود المسجلة</h2>
-<div class="card" id="rentalsList">جاري التحميل...</div>
-</section>
-
+<section id="rentals" class="hidden">
+ <h2>سجل العقود</h2>
+ <div class="card"><div id="rentalList"></div></div>
 </section>
 </main>
+</div>
 
-<footer>TUX SUIT © 2026</footer>
+<script>
+const SUPABASE_URL = "https://nvzqakwslbammhoxnrxv.supabase.co";
+const SUPABASE_KEY = "sb_publishable_wunmcDTg8lZmyD15KXpmDA_5OS4G3q0";
+const db = supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-<script type="module">
-import {createClient} from
-"https://esm.sh/@supabase/supabase-js@2";
+let allSuits=[], allCustomers=[], allRentals=[];
+const $ = id => document.getElementById(id);
+const val = id => $(id).value.trim();
+const num = id => $(id).value === "" ? 0 : Number($(id).value);
+const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-const db=createClient(
-"https://nvzqakwslbammhoxnrxv.supabase.co",
-"sb_publishable_wunmcDTg8lZmyD15KXpmDA_5OS4G3q0"
-);
-
-const $=id=>document.getElementById(id);
-let allCustomers=[];
-let allSuits=[];
-let allRentals=[];
-
-function msg(id,text){$(id).textContent=text}
-
-function numberValue(id){
-const v=$(id).value.trim();
-return v===""?null:Number(v);
+function message(t){$("message").textContent=t;setTimeout(()=>$("message").textContent="",5000)}
+function show(id){
+ document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));
+ $(id).classList.remove("hidden");
+ if(id==="newRental") fillRentalOptions();
+ if(id==="rentals") renderRentals();
+ if(id==="customers") renderCustomers();
+ if(id==="suits") renderSuits();
 }
-
-function addText(parent,text,tag="div"){
-const el=document.createElement(tag);
-el.textContent=text;
-parent.appendChild(el);
-return el;
+async function login(){
+ $("loginMessage").textContent="جارٍ تسجيل الدخول...";
+ const {error}=await db.auth.signInWithPassword({email:val("email"),password:$("password").value});
+ if(error){$("loginMessage").textContent="تعذر الدخول: "+error.message;return}
+ await startApp();
 }
-
-// التنقل
-
-document.querySelectorAll("[data-view]").forEach(btn=>{
-btn.addEventListener("click",async()=>{
-document.querySelectorAll("[data-view]").forEach(b=>b.classList.remove("active"));
-btn.classList.add("active");
-
-["dashboard","suitsSection","customersSection","rentalsSection"]
-.forEach(id=>$(id).classList.add("hidden"));
-
-const view=btn.dataset.view;
-$(view).classList.remove("hidden");
-
-if(view==="suitsSection")await loadSuits();
-if(view==="customersSection")await loadCustomers();
-if(view==="rentalsSection"){
-await loadCustomers();
-await loadSuits();
-await loadRentals();
+async function logout(){await db.auth.signOut();location.reload()}
+async function startApp(){
+ $("login").classList.add("hidden");$("app").classList.remove("hidden");
+ await refreshAll();
+ show("home");
 }
-});
-});
-
-// تحميل البدلات
-
-async function loadSuits(){
-$("suits").textContent="جاري تحميل البدل...";
-
-const {data,error}=await db.from("suits")
-.select("id,code,name,color,size,rental_price,status,notes")
-.order("created_at",{ascending:false});
-
-if(error){$("suits").textContent=error.message;return}
-
-allSuits=data||[];
-
-$("total").textContent=allSuits.length;
-$("available").textContent=
-allSuits.filter(s=>s.status==="available").length;
-
-renderSuits();
-fillSuitOptions();
+async function refreshAll(){
+ const [s,c,r]=await Promise.all([
+  db.from("suits").select("*").order("created_at",{ascending:false}),
+  db.from("customers").select("*").order("created_at",{ascending:false}),
+  db.from("rentals").select("*").order("created_at",{ascending:false})
+ ]);
+ if(s.error||c.error||r.error){
+  message("خطأ في تحميل البيانات: "+(s.error||c.error||r.error).message);return;
+ }
+ allSuits=s.data||[];allCustomers=c.data||[];allRentals=r.data||[];
+ updateDashboard();renderSuits();renderCustomers();renderRentals();fillRentalOptions();
 }
-
+function updateDashboard(){
+ $("totalSuits").textContent=allSuits.length;
+ $("availableSuits").textContent=allSuits.filter(s=>s.status==="available"||s.status==="متاحة").length;
+ $("customerCount").textContent=allCustomers.length;
+ $("activeCount").textContent=allRentals.filter(r=>r.status==="active").length;
+}
+async function addSuit(){
+ if(!val("sCode")||!val("sName")){message("اكتب كود واسم البدلة");return}
+ const row={code:val("sCode"),name:val("sName"),color:val("sColor"),size:val("sSize"),rental_price:num("sPrice"),status:"available",notes:val("sNotes")};
+ const {error}=await db.from("suits").insert([row]);
+ if(error){message("لم يتم حفظ البدلة: "+error.message);return}
+ ["sCode","sName","sColor","sSize","sPrice","sNotes"].forEach(id=>$(id).value="");
+ message("تم حفظ البدلة");await refreshAll();
+}
 function renderSuits(){
-const box=$("suits");
-box.replaceChildren();
-
-if(!allSuits.length){
-box.textContent="لا توجد بدل مسجلة";
-return;
+ $("suitList").innerHTML=allSuits.map(s=>`
+ <div class="item"><b>${esc(s.code)} - ${esc(s.name)}</b>
+ <div class="muted">${esc(s.color)} | المقاس: ${esc(s.size)} | الإيجار: ${esc(s.rental_price)}</div>
+ <div class="${s.status==="available"||s.status==="متاحة"?"good":"gold"}">${s.status==="available"||s.status==="متاحة"?"متاحة":"مؤجرة"}</div></div>`).join("")||"لا توجد بدلات مسجلة";
 }
-
-allSuits.forEach(s=>{
-const item=document.createElement("div");
-item.className="item";
-addText(item,(s.code||"")+" - "+(s.name||"بدون اسم"),"strong");
-addText(item,"اللون: "+(s.color||"-")+" | المقاس: "+(s.size||"-"));
-addText(item,"الإيجار: "+(s.rental_price??0)+" جنيه");
-addText(item,"الحالة: "+(s.status||"-"));
-box.appendChild(item);
-});
+async function addCustomer(){
+ if(!val("cName")){message("اكتب اسم العميل");return}
+ const row={name:val("cName"),phone:val("cPhone"),address:val("cAddress"),notes:val("cNotes")};
+ const {error}=await db.from("customers").insert([row]);
+ if(error){message("لم يتم حفظ العميل: "+error.message);return}
+ ["cName","cPhone","cAddress","cNotes"].forEach(id=>$(id).value="");
+ message("تم حفظ العميل");await refreshAll();
 }
-
-// إضافة بدلة
-
-$("add").addEventListener("click",async()=>{
-const button=$("add");
-
-const suit={
-code:$("code").value.trim(),
-name:$("name").value.trim(),
-color:$("color").value.trim(),
-size:$("size").value.trim(),
-rental_price:Number($("price").value||0),
-status:$("suitStatus").value,
-notes:$("notes").value.trim()
-};
-
-if(!suit.code||!suit.name){
-msg("statusMessage","اكتب كود البدلة واسمها");
-return;
-}
-
-button.disabled=true;
-msg("statusMessage","جاري الحفظ...");
-
-const {error}=await db.from("suits").insert([suit]);
-
-button.disabled=false;
-
-if(error){msg("statusMessage","لم يتم الحفظ: "+error.message);return}
-
-msg("statusMessage","تم حفظ البدلة بنجاح ❤️");
-["code","name","color","size","price","notes"]
-.forEach(id=>$(id).value="");
-
-await loadSuits();
-});
-
-// العملاء
-
-async function loadCustomers(){
-$("customers").textContent="جاري تحميل العملاء...";
-
-const {data,error}=await db.from("customers")
-.select("id,name,phone,address,notes,created_at")
-.order("created_at",{ascending:false});
-
-if(error){$("customers").textContent=error.message;return}
-
-allCustomers=data||[];
-$("customerCount").textContent=allCustomers.length;
-
-renderCustomers();
-fillCustomerOptions();
-}
-
 function renderCustomers(){
-const box=$("customers");
-box.replaceChildren();
-
-const search=$("customerSearch").value.trim().toLowerCase();
-
-const filtered=allCustomers.filter(c=>
-(c.name||"").toLowerCase().includes(search)||
-(c.phone||"").toLowerCase().includes(search)
-);
-
-if(!filtered.length){
-box.textContent="لا يوجد عملاء مطابقون";
-return;
+ const q=val("customerSearch").toLowerCase();
+ const list=allCustomers.filter(c=>(c.name||"").toLowerCase().includes(q)||(c.phone||"").includes(q));
+ $("customerList").innerHTML=list.map(c=>`<div class="item"><b>${esc(c.name)}</b><div class="muted">${esc(c.phone)} - ${esc(c.address)}</div></div>`).join("")||"لا يوجد عملاء";
 }
-
-filtered.forEach(c=>{
-const item=document.createElement("div");
-item.className="item";
-addText(item,c.name||"بدون اسم","strong");
-addText(item,"الهاتف: "+(c.phone||"-"));
-addText(item,"العنوان: "+(c.address||"-"));
-addText(item,"ملاحظات: "+(c.notes||"-"));
-box.appendChild(item);
-});
+function toggleNewCustomer(){
+ $("newCustomerBox").classList.toggle("hidden");
+ $("rCustomer").value="";
 }
-
-$("customerSearch").addEventListener("input",renderCustomers);
-
-$("addCustomer").addEventListener("click",async()=>{
-const button=$("addCustomer");
-
-const customer={
-name:$("customerName").value.trim(),
-phone:$("customerPhone").value.trim(),
-address:$("customerAddress").value.trim(),
-notes:$("customerNotes").value.trim()
-};
-
-if(!customer.name){
-msg("customerMessage","اكتب اسم العميل أولاً");
-return;
+function fillRentalOptions(){
+ $("rCustomer").innerHTML='<option value="">اختر عميل مسجل</option>'+allCustomers.map(c=>`<option value="${esc(c.id)}">${esc(c.name)} - ${esc(c.phone)}</option>`).join("");
+ const available=allSuits.filter(s=>s.status==="available"||s.status==="متاحة");
+ $("rSuit").innerHTML='<option value="">اختر البدلة المتاحة</option>'+available.map(s=>`<option value="${esc(s.id)}">${esc(s.code)} - ${esc(s.name)} (${esc(s.size)})</option>`).join("");
 }
-
-button.disabled=true;
-msg("customerMessage","جاري الحفظ...");
-
-const {error}=await db.from("customers").insert([customer]);
-
-button.disabled=false;
-
-if(error){msg("customerMessage","خطأ: "+error.message);return}
-
-msg("customerMessage","تم حفظ العميل بنجاح ❤️");
-
-["customerName","customerPhone","customerAddress","customerNotes"]
-.forEach(id=>$(id).value="");
-
-await loadCustomers();
-});
-
-// قوائم اختيار العميل والبدلة
-
-function fillCustomerOptions(){
-const select=$("rCustomer");
-const old=select.value;
-select.replaceChildren();
-
-const first=document.createElement("option");
-first.value="";
-first.textContent="اختر العميل";
-select.appendChild(first);
-
-allCustomers.forEach(c=>{
-const op=document.createElement("option");
-op.value=c.id;
-op.textContent=c.name+" - "+(c.phone||"بدون هاتف");
-select.appendChild(op);
-});
-
-if(allCustomers.some(c=>c.id===old))select.value=old;
-}
-
-function fillSuitOptions(){
-const select=$("rSuit");
-const old=select.value;
-select.replaceChildren();
-
-const first=document.createElement("option");
-first.value="";
-first.textContent="اختر البدلة";
-select.appendChild(first);
-
-allSuits.filter(s=>s.status==="available").forEach(s=>{
-const op=document.createElement("option");
-op.value=s.id;
-op.textContent=s.code+" - "+s.name+" - "+(s.size||"-");
-op.dataset.price=s.rental_price||0;
-select.appendChild(op);
-});
-
-if([...select.options].some(o=>o.value===old))select.value=old;
-}
-
 $("rSuit").addEventListener("change",()=>{
-const op=$("rSuit").selectedOptions[0];
-if(op&&op.dataset.price)$("rPrice").value=op.dataset.price;
+ const s=allSuits.find(x=>x.id===$("rSuit").value);
+ if(s)$("rPrice").value=s.rental_price||"";
 });
-
-// العقود
-
-async function loadRentals(){
-$("rentalsList").textContent="جاري تحميل العقود...";
-
-const {data,error}=await db.from("rentals")
-.select("id,contract_number,customer_id,suit_id,rental_date,due_date,returned_at,rental_price,deposit,paid_amount,waist,thigh,length,notes,status,created_at")
-.order("created_at",{ascending:false});
-
-if(error){
-$("rentalsList").textContent="خطأ في تحميل العقود: "+error.message;
-return;
+async function createRental(){
+ let customerId=val("rCustomer");
+ const suitId=val("rSuit");
+ if(!suitId){message("اختر البدلة");return}
+ let customer;
+ if($("newCustomerBox").classList.contains("hidden")){
+  if(!customerId){message("اختر عميلًا أو أضف عميلًا جديدًا");return}
+  customer=allCustomers.find(c=>c.id===customerId);
+ }else{
+  const name=val("newCustomerName");
+  if(!name){message("اكتب اسم العميل الجديد");return}
+  const {data,error}=await db.from("customers").insert([{
+   name,phone:val("newCustomerPhone"),address:val("newCustomerAddress")
+  }]).select().single();
+  if(error){message("تعذر حفظ العميل الجديد: "+error.message);return}
+  customer=data;customerId=data.id;allCustomers.unshift(data);
+ }
+ const suit=allSuits.find(s=>s.id===suitId);
+ if(!suit){message("البدلة غير موجودة");return}
+ if(!(suit.status==="available"||suit.status==="متاحة")){message("البدلة غير متاحة");return}
+ const rentalDate=val("rDate"),dueDate=val("rDue");
+ if(!rentalDate||!dueDate){message("حدد تاريخ الاستلام والتسليم");return}
+ if(dueDate<rentalDate){message("تاريخ التسليم يجب أن يكون بعد الاستلام");return}
+ const price=num("rPrice"),deposit=num("rDeposit"),paid=num("rPaid");
+ if(price<0||deposit<0||paid<0||deposit>price||paid>price){message("راجع المبالغ المدخلة");return}
+ const contractNumber="TUX-"+Date.now();
+ const row={
+  contract_number:contractNumber,customer_id:customerId,suit_id:suitId,
+  rental_date:rentalDate,due_date:dueDate,rental_price:price,
+  deposit:deposit,paid_amount:paid,waist:num("rWaist")||null,
+  thigh:num("rThigh")||null,length:num("rLength")||null,
+  notes:val("rNotes"),status:"active"
+ };
+ const {error}=await db.from("rentals").insert([row]);
+ if(error){message("لم يتم حفظ العقد: "+error.message);return}
+ const {error:updateError}=await db.from("suits").update({status:"rented"}).eq("id",suitId);
+ if(updateError){
+  message("تم حفظ العقد، لكن تعذر تحديث حالة البدلة: "+updateError.message);
+ }else{
+  message("تم حفظ العقد بنجاح ورقم العقد "+contractNumber);
+ }
+ $("newCustomerBox").classList.add("hidden");
+ ["newCustomerName","newCustomerPhone","newCustomerAddress","rDate","rDue","rPrice","rDeposit","rPaid","rWaist","rThigh","rLength","rNotes"].forEach(id=>$(id).value="");
+ $("rCustomer").value="";$("rSuit").value="";
+ await refreshAll();show("rentals");
 }
-
-allRentals=data||[];
-$("rentalCount").textContent=allRentals.length;
-renderRentals();
-}
-
 function renderRentals(){
-const box=$("rentalsList");
-box.replaceChildren();
-
-if(!allRentals.length){
-box.textContent="لا توجد عقود حتى الآن";
-return;
+ $("rentalList").innerHTML=allRentals.map(r=>{
+  const c=allCustomers.find(x=>x.id===r.customer_id);
+  const s=allSuits.find(x=>x.id===r.suit_id);
+  const remaining=Math.max(0,Number(r.rental_price||0)-Number(r.paid_amount||0));
+  const active=r.status==="active";
+  return `<div class="item">
+   <b class="gold">عقد ${esc(r.contract_number)}</b>
+   <div>العميل: ${esc(c?.name||"غير معروف")} - ${esc(c?.phone||"")}</div>
+   <div>البدلة: ${esc(s?.name||"غير معروفة")} (${esc(s?.code||"")})</div>
+   <div class="muted">الاستلام: ${esc(r.rental_date)} | التسليم: ${esc(r.due_date)}</div>
+   <div>الإجمالي: ${esc(r.rental_price)} | المدفوع: ${esc(r.paid_amount)} | المتبقي: ${remaining}</div>
+   <div class="${active?"gold":"good"}">${active?"عقد نشط":"مكتمل"}</div>
+   ${active?`<button class="danger" onclick="returnSuit('${esc(r.id)}','${esc(r.suit_id)}')">تأكيد استلام البدلة وإغلاق العقد</button>`:""}
+  </div>`;
+ }).join("")||"لا توجد عقود حتى الآن";
 }
-
-allRentals.forEach(r=>{
-const customer=allCustomers.find(c=>c.id===r.customer_id);
-const suit=allSuits.find(s=>s.id===r.suit_id);
-
-const remaining=Math.max(
-0,Number(r.rental_price||0)-Number(r.paid_amount||0)
-);
-
-const item=document.createElement("div");
-item.className="item";
-
-addText(item,"عقد رقم: "+r.contract_number,"strong");
-addText(item,"العميل: "+(customer?.name||"غير معروف"));
-addText(item,"البدلة: "+(suit?.code||"غير معروفة")+" - "+(suit?.name||""));
-addText(item,"تاريخ التأجير: "+(r.rental_date||"-"));
-addText(item,"موعد التسليم: "+(r.due_date||"-"));
-addText(item,"الإيجار: "+r.rental_price+" جنيه");
-addText(item,"العربون: "+(r.deposit||0)+" جنيه");
-addText(item,"المدفوع: "+(r.paid_amount||0)+" جنيه");
-addText(item,"المتبقي: "+remaining+" جنيه");
-addText(item,"الحالة: "+(r.status||"-"));
-box.appendChild(item);
-});
+async function returnSuit(rentalId,suitId){
+ if(!confirm("تأكيد استلام البدلة وإغلاق العقد؟"))return;
+ const {error}=await db.from("rentals").update({status:"completed",returned_at:new Date().toISOString()}).eq("id",rentalId);
+ if(error){message("تعذر تحديث العقد: "+error.message);return}
+ const {error:suitError}=await db.from("suits").update({status:"available"}).eq("id",suitId);
+ if(suitError){message("تم إغلاق العقد لكن تعذر تحديث حالة البدلة: "+suitError.message)}
+ else message("تم استلام البدلة وإغلاق العقد");
+ await refreshAll();
 }
-
-// إنشاء عقد جديد
-
-$("createRental").addEventListener("click",async()=>{
-const button=$("createRental");
-
-const customerId=$("rCustomer").value;
-const suitId=$("rSuit").value;
-const rentalDate=$("rDate").value;
-const dueDate=$("dueDate").value;
-const price=numberValue("rPrice");
-const deposit=Number($("deposit").value||0);
-const paid=Number($("paid").value||0);
-
-if(!customerId||!suitId){
-msg("rMessage","اختر العميل والبدلة أولاً");
-return;
-}
-
-if(!rentalDate||!dueDate){
-msg("rMessage","حدد تاريخ التأجير وموعد التسليم");
-return;
-}
-
-if(dueDate<rentalDate){
-msg("rMessage","موعد التسليم لا يمكن أن يسبق تاريخ التأجير");
-return;
-}
-
-if(price===null||price<0||deposit<0||paid<0){
-msg("rMessage","راجع المبالغ المدخلة");
-return;
-}
-
-if(deposit>price||paid>price){
-msg("rMessage","العربون أو المدفوع أكبر من سعر الإيجار");
-return;
-}
-
-const suit=allSuits.find(s=>s.id===suitId);
-
-if(!suit||suit.status!=="available"){
-msg("rMessage","البدلة غير متاحة حالياً");
-return;
-}
-
-const contractNumber="TUX-"+Date.now();
-
-const rental={
-contract_number:contractNumber,
-customer_id:customerId,
-suit_id:suitId,
-rental_date:rentalDate,
-due_date:dueDate,
-rental_price:price,
-deposit:deposit,
-paid_amount:paid,
-waist:numberValue("waist"),
-thigh:numberValue("thigh"),
-length:numberValue("length"),
-notes:$("rNotes").value.trim(),
-status:"active"
-};
-
-button.disabled=true;
-msg("rMessage","جاري حفظ العقد...");
-
-const {error}=await db.from("rentals").insert([rental]);
-
-if(error){
-button.disabled=false;
-msg("rMessage","لم يتم حفظ العقد: "+error.message);
-return;
-}
-
-// تحديث حالة البدلة بعد حفظ العقد
-
-const {error:updateError}=await db.from("suits")
-.update({status:"rented"})
-.eq("id",suitId);
-
-button.disabled=false;
-
-if(updateError){
-msg("rMessage","تم حفظ العقد رقم "+contractNumber+
-" لكن تعذر تحديث حالة البدلة: "+updateError.message);
-}else{
-msg("rMessage","تم إنشاء العقد بنجاح ❤️ رقم العقد: "+contractNumber);
-}
-
-["rPrice","waist","thigh","length","rNotes"]
-.forEach(id=>$(id).value="");
-
-$("deposit").value=0;
-$("paid").value=0;
-$("rCustomer").value="";
-$("rSuit").value="";
-
-await loadSuits();
-await loadRentals();
-});
-
-// تسجيل الدخول والخروج
-
-async function showSession(){
-const {data,error}=await db.auth.getSession();
-
-if(error){msg("loginMessage",error.message);return}
-
-const loggedIn=!!data.session;
-$("login").classList.toggle("hidden",loggedIn);
-$("app").classList.toggle("hidden",!loggedIn);
-
-if(loggedIn){
-await loadSuits();
-await loadCustomers();
-await loadRentals();
-}
-}
-
-$("loginButton").addEventListener("click",async()=>{
-const email=$("email").value.trim();
-const password=$("password").value;
-
-if(!email||!password){
-msg("loginMessage","اكتب البريد الإلكتروني وكلمة المرور");
-return;
-}
-
-msg("loginMessage","جاري تسجيل الدخول...");
-
-const {error}=await db.auth.signInWithPassword({email,password});
-
-if(error){msg("loginMessage","تعذر الدخول: "+error.message);return}
-
-msg("loginMessage","");
-await showSession();
-});
-
-$("logout").addEventListener("click",async()=>{
-await db.auth.signOut();
-await showSession();
-});
-
-db.auth.onAuthStateChange((event,session)=>{
-if(event==="SIGNED_OUT"){
-$("login").classList.remove("hidden");
-$("app").classList.add("hidden");
-}
-});
-
-showSession();
+(async()=>{
+ const {data:{session}}=await db.auth.getSession();
+ if(session)await startApp();
+})();
 </script>
 </body>
 </html>
