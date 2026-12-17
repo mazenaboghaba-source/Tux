@@ -14,11 +14,13 @@ header p{color:#bbb}
 main{padding:18px;max-width:700px;margin:auto}
 h2{color:#d6b45c}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card{background:#202020;border:1px solid #514322;border-radius:12px;padding:20px;text-align:center}
+.card{background:#202020;border:1px solid #514322;border-radius:12px;padding:20px;text-align:center;margin-bottom:12px}
 .number{font-size:27px;color:#d6b45c;font-weight:bold}
 button{background:#c9a449;color:#111;border:0;padding:13px;border-radius:8px;font-weight:bold;width:100%;margin-top:12px;font-size:16px}
 input,textarea{width:100%;padding:13px;margin:7px 0;background:#202020;border:1px solid #555;border-radius:8px;color:white;font-size:16px}
 footer{text-align:center;color:#888;padding:25px}
+#status{color:#d6b45c;margin-top:12px}
+.suit{border-bottom:1px solid #514322;padding:10px;text-align:right}
 </style>
 </head>
 <body>
@@ -29,30 +31,97 @@ footer{text-align:center;color:#888;padding:25px}
 <main>
 <h2>لوحة التحكم</h2>
 <div class="cards">
-<div class="card">إجمالي البدل<div class="number">0</div></div>
+<div class="card">إجمالي البدل<div class="number" id="total">0</div></div>
 <div class="card">العملاء<div class="number">0</div></div>
 <div class="card">الحجوزات<div class="number">0</div></div>
 <div class="card">المبالغ المتبقية<div class="number">0 ج</div></div>
 </div>
+
 <h2>بيانات المحل</h2>
 <div class="card">
 <strong>TUX SUIT</strong>
 <p>منوف – طريق السرساوية – أمام مطعم تستو</p>
 <p>01025627799</p>
 </div>
+
 <h2>إضافة بدلة جديدة</h2>
 <div class="card">
-<input placeholder="كود البدلة">
-<input placeholder="اسم البدلة">
-<input placeholder="اللون">
-<input placeholder="مقاس الصدر">
-<input placeholder="مقاس الوسط">
-<input placeholder="مقاس الفخذ">
-<input placeholder="الطول">
-<textarea placeholder="ملاحظات"></textarea>
-<button onclick="alert('سيتم تفعيل حفظ البيانات في الخطوة القادمة')">إضافة البدلة</button>
+<input id="code" placeholder="كود البدلة">
+<input id="name" placeholder="اسم البدلة">
+<input id="color" placeholder="اللون">
+<input id="chest" type="number" placeholder="مقاس الصدر">
+<input id="waist" type="number" placeholder="مقاس الوسط">
+<input id="thigh" type="number" placeholder="مقاس الفخذ">
+<input id="length" type="number" placeholder="الطول">
+<textarea id="notes" placeholder="ملاحظات"></textarea>
+<button id="add">إضافة البدلة</button>
+<p id="status"></p>
 </div>
+
+<h2>البدل المسجلة</h2>
+<div class="card" id="suits">جاري تحميل البيانات...</div>
 </main>
 <footer>TUX SUIT © 2026</footer>
-<script type="module" src="tux.js"></script></body>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const db = createClient(
+"https://nvzqakwslbammhoxnrxv.supabase.co",
+"sb_publishable_wunmcDTg8lZmyD15KXpmDA_5OS4G3q0"
+);
+
+const status = document.getElementById("status");
+const list = document.getElementById("suits");
+
+async function loadSuits(){
+  const {data,error} = await db.from("suits").select("*");
+  if(error){
+    list.textContent = "خطأ في تحميل البدل: " + error.message;
+    return;
+  }
+  document.getElementById("total").textContent = data.length;
+  list.innerHTML = "";
+  if(!data.length) list.textContent = "لا توجد بدل مسجلة حتى الآن";
+  data.forEach(s=>{
+    const item=document.createElement("div");
+    item.className="suit";
+    item.textContent=(s.code || "")+" - "+(s.name || "")+" - "+(s.color || "");
+    list.appendChild(item);
+  });
+}
+
+document.getElementById("add").addEventListener("click",async()=>{
+  const suit={
+    code:document.getElementById("code").value.trim(),
+    name:document.getElementById("name").value.trim(),
+    color:document.getElementById("color").value.trim(),
+    chest:document.getElementById("chest").value || null,
+    waist:document.getElementById("waist").value || null,
+    thigh:document.getElementById("thigh").value || null,
+    length:document.getElementById("length").value || null,
+    notes:document.getElementById("notes").value.trim()
+  };
+
+  if(!suit.code || !suit.name){
+    status.textContent="اكتب كود البدلة واسمها أولاً";
+    return;
+  }
+
+  status.textContent="جاري الحفظ...";
+  const {error}=await db.from("suits").insert([suit]);
+
+  if(error){
+    status.textContent="لم يتم الحفظ: "+error.message;
+    return;
+  }
+
+  status.textContent="تم حفظ البدلة بنجاح ❤️";
+  ["code","name","color","chest","waist","thigh","length","notes"]
+  .forEach(id=>document.getElementById(id).value="");
+  await loadSuits();
+});
+
+loadSuits();
+</script>
+</body>
 </html>
