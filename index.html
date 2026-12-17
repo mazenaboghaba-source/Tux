@@ -36,11 +36,7 @@ label{display:block;color:#d8bd79;margin-top:10px}
 .hidden{display:none!important}
 .good{color:#8ddd9b}
 #message{padding:10px;color:#e5c56f}
-
-.invoice-paper{
- background:#fff;color:#222;border:3px solid #c5a34f;
- border-radius:12px;padding:22px;margin:12px 0;
-}
+.invoice-paper{background:#fff;color:#222;border:3px solid #c5a34f;border-radius:12px;padding:22px;margin:12px 0}
 .invoice-head{text-align:center;border-bottom:2px solid #c5a34f;padding-bottom:15px}
 .invoice-logo{font-size:38px;font-weight:bold;color:#a17d2d;letter-spacing:5px}
 .invoice-head small{color:#555}
@@ -56,16 +52,10 @@ label{display:block;color:#d8bd79;margin-top:10px}
 .invoice-footer{text-align:center;color:#555;font-size:13px;padding-top:15px}
 .invoice-actions{display:flex;gap:8px}
 .invoice-actions button{flex:1}
-
-@media(max-width:480px){
- main{padding:10px}
- .invoice-paper{padding:13px}
- .invoice-actions{flex-direction:column;gap:0}
-}
+@media(max-width:480px){main{padding:10px}.invoice-paper{padding:13px}.invoice-actions{flex-direction:column;gap:0}}
 </style>
 </head>
 <body>
-
 <header>
  <div class="logo">♛ TUX</div>
  <small>SUIT RENTAL MANAGEMENT</small>
@@ -86,6 +76,7 @@ label{display:block;color:#d8bd79;margin-top:10px}
  <button onclick="show('customers')">العملاء</button>
  <button onclick="show('rentals')">العقود</button>
  <button onclick="show('newRental')">＋ عقد جديد</button>
+ <button onclick="show('accounts')">الحسابات والتقارير</button>
  <button class="secondary" onclick="logout()">خروج</button>
 </nav>
 
@@ -111,11 +102,11 @@ label{display:block;color:#d8bd79;margin-top:10px}
  <h2>إدارة البدلات والمقاسات</h2>
  <div class="card">
   <h3 class="gold">إضافة موديل ومقاساته</h3>
-  <p class="muted">اكتب بيانات الموديل مرة واحدة، واضغط إضافة مقاس كلما احتجت خانة جديدة. كل مقاس سيتحفظ كقطعة مستقلة.</p>
+  <p class="muted">كل مقاس يتم حفظه كقطعة مستقلة.</p>
   <label>الكود الأساسي للموديل</label>
   <input id="sCode" placeholder="مثال: BLK">
   <label>اسم الموديل</label>
-  <input id="sName" placeholder="مثال: كلاسيك أسود">
+  <input id="sName" placeholder="اسم الموديل">
   <label>اللون</label>
   <input id="sColor" placeholder="اللون">
   <label>مقاسات البدلة</label>
@@ -175,7 +166,7 @@ label{display:block;color:#d8bd79;margin-top:10px}
   <input id="rPrice" type="number" min="0" placeholder="الإجمالي">
   <label>العربون</label>
   <input id="rDeposit" type="number" min="0" value="0">
-  <label>المبلغ المدفوع</label>
+  <label>المبلغ المدفوع (شامل العربون)</label>
   <input id="rPaid" type="number" min="0" value="0">
   <div class="grid">
    <div><label>مقاس الوسط</label><input id="rWaist" type="number" placeholder="اختياري"></div>
@@ -194,6 +185,51 @@ label{display:block;color:#d8bd79;margin-top:10px}
  <div class="card"><div id="rentalList"></div></div>
 </section>
 
+<section id="accounts" class="hidden">
+ <h2>الحسابات والتقارير</h2>
+ <div class="card">
+  <h3 class="gold">تحديد فترة التقرير</h3>
+  <label>من تاريخ</label>
+  <input type="date" id="reportFrom">
+  <label>إلى تاريخ</label>
+  <input type="date" id="reportTo">
+  <button onclick="loadAccounts()">عرض التقرير</button>
+  <button class="secondary" onclick="resetReport()">كل الفترات</button>
+ </div>
+ <div class="grid">
+  <div class="stat">إجمالي المقبوضات<strong id="reportIncome">0</strong></div>
+  <div class="stat">إجمالي المصروفات<strong id="reportExpenses">0</strong></div>
+  <div class="stat">صافي النقدية<strong id="reportNet">0</strong></div>
+  <div class="stat">المتبقي في العقود<strong id="reportRemaining">0</strong></div>
+ </div>
+ <div class="card">
+  <h3 class="gold">إضافة مصروف جديد</h3>
+  <label>اسم المصروف أو السبب</label>
+  <input id="eTitle" placeholder="مثال: فاتورة الكهرباء">
+  <label>التصنيف</label>
+  <select id="eCategory">
+   <option value="إيجار المحل">إيجار المحل</option>
+   <option value="كهرباء ومياه">كهرباء ومياه</option>
+   <option value="صيانة">صيانة</option>
+   <option value="مرتبات">مرتبات</option>
+   <option value="مشتريات">مشتريات</option>
+   <option value="نقل ومواصلات">نقل ومواصلات</option>
+   <option value="أخرى">أخرى</option>
+  </select>
+  <label>المبلغ</label>
+  <input id="eAmount" type="number" min="0.01" step="0.01" placeholder="المبلغ بالجنيه">
+  <label>تاريخ المصروف</label>
+  <input id="eDate" type="date">
+  <label>ملاحظات</label>
+  <textarea id="eNotes" placeholder="ملاحظات اختيارية"></textarea>
+  <button onclick="addExpense()">حفظ المصروف</button>
+ </div>
+ <div class="card">
+  <h3 class="gold">سجل المصروفات</h3>
+  <div id="expenseList"></div>
+ </div>
+</section>
+
 <section id="invoice" class="hidden">
  <h2>فاتورة TUX</h2>
  <div class="invoice-actions">
@@ -203,7 +239,6 @@ label{display:block;color:#d8bd79;margin-top:10px}
  <div id="invoiceContent"></div>
  <button class="secondary" onclick="show('rentals')">العودة للعقود</button>
 </section>
-
 </main>
 </div>
 
@@ -212,50 +247,33 @@ const SUPABASE_URL="https://nvzqakwslbammhoxnrxv.supabase.co";
 const SUPABASE_KEY="sb_publishable_wunmcDTg8lZmyD15KXpmDA_5OS4G3q0";
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let allSuits=[],allCustomers=[],allRentals=[];
-let currentInvoiceText="";
-let currentInvoicePhone="";
-
+let allSuits=[],allCustomers=[],allRentals=[],allExpenses=[];
+let currentInvoiceText="",currentInvoicePhone="";
 const $=id=>document.getElementById(id);
 const val=id=>$(id).value.trim();
 const num=id=>$(id).value===""?0:Number($(id).value);
+const money=n=>Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2})+" جنيه";
 
 function esc(s){
- return String(s??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-
 function message(t){
  $("message").textContent=t;
  setTimeout(()=>$("message").textContent="",6000);
 }
-
+function today(){
+ const d=new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
 function addSizeField(value=""){
- const row=document.createElement("div");
- row.className="size-row";
- const input=document.createElement("input");
- input.type="number";
- input.min="1";
- input.placeholder="اكتب المقاس";
- input.className="suit-size-input";
- input.value=value;
- const remove=document.createElement("button");
- remove.type="button";
- remove.className="remove-size";
- remove.textContent="حذف";
- remove.onclick=()=>row.remove();
- row.append(input,remove);
- $("sizesContainer").appendChild(row);
+ const row=document.createElement("div");row.className="size-row";
+ const input=document.createElement("input");input.type="number";input.min="1";input.placeholder="اكتب المقاس";input.className="suit-size-input";input.value=value;
+ const remove=document.createElement("button");remove.type="button";remove.className="remove-size";remove.textContent="حذف";remove.onclick=()=>row.remove();
+ row.append(input,remove);$("sizesContainer").appendChild(row);
 }
-
 function resetSizeFields(){
- $("sizesContainer").innerHTML="";
- addSizeField();
- addSizeField();
- addSizeField();
+ $("sizesContainer").innerHTML="";addSizeField();addSizeField();addSizeField();
 }
-
 function show(id){
  document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));
  $(id).classList.remove("hidden");
@@ -263,379 +281,141 @@ function show(id){
  if(id==="rentals")renderRentals();
  if(id==="customers")renderCustomers();
  if(id==="suits")renderSuits();
+ if(id==="accounts")loadAccounts();
 }
-
 async function login(){
  $("loginMessage").textContent="جارٍ تسجيل الدخول...";
- const {error}=await db.auth.signInWithPassword({
-  email:val("email"),
-  password:$("password").value
- });
- if(error){
-  $("loginMessage").textContent="تعذر الدخول: "+error.message;
-  return;
- }
+ const {error}=await db.auth.signInWithPassword({email:val("email"),password:$("password").value});
+ if(error){$("loginMessage").textContent="تعذر الدخول: "+error.message;return;}
  await startApp();
 }
-
-async function logout(){
- await db.auth.signOut();
- location.reload();
-}
-
+async function logout(){await db.auth.signOut();location.reload();}
 async function startApp(){
- $("login").classList.add("hidden");
- $("app").classList.remove("hidden");
- await refreshAll();
- show("home");
+ $("login").classList.add("hidden");$("app").classList.remove("hidden");
+ await refreshAll();show("home");
 }
-
 async function refreshAll(){
  const [s,c,r]=await Promise.all([
   db.from("suits").select("*").order("created_at",{ascending:false}),
   db.from("customers").select("*").order("created_at",{ascending:false}),
   db.from("rentals").select("*").order("created_at",{ascending:false})
  ]);
- if(s.error||c.error||r.error){
-  message("خطأ في تحميل البيانات: "+(s.error||c.error||r.error).message);
-  return;
- }
- allSuits=s.data||[];
- allCustomers=c.data||[];
- allRentals=r.data||[];
- updateDashboard();
- renderSuits();
- renderCustomers();
- renderRentals();
- fillRentalOptions();
+ if(s.error||c.error||r.error){message("خطأ في تحميل البيانات: "+(s.error||c.error||r.error).message);return;}
+ allSuits=s.data||[];allCustomers=c.data||[];allRentals=r.data||[];
+ updateDashboard();renderSuits();renderCustomers();renderRentals();fillRentalOptions();
 }
-
 function updateDashboard(){
  $("totalSuits").textContent=allSuits.length;
  $("availableSuits").textContent=allSuits.filter(isAvailable).length;
  $("customerCount").textContent=allCustomers.length;
  $("activeCount").textContent=allRentals.filter(r=>r.status==="active").length;
 }
-
 async function addSuit(){
- const code=val("sCode");
- const name=val("sName");
- const color=val("sColor");
- const sizes=[...document.querySelectorAll(".suit-size-input")]
-  .map(input=>input.value.trim()).filter(Boolean);
-
- if(!code||!name){
-  message("اكتب الكود الأساسي واسم الموديل");
-  return;
- }
- if(!sizes.length){
-  message("أضف مقاسًا واحدًا على الأقل");
-  return;
- }
- if(sizes.some(s=>!Number.isFinite(Number(s))||Number(s)<=0)){
-  message("راجع المقاسات المدخلة");
-  return;
- }
- if(new Set(sizes).size!==sizes.length){
-  message("لا تكرر نفس المقاس في الموديل");
-  return;
- }
-
- const rows=sizes.map(size=>({
-  code:`${code}-${size}`,
-  name,
-  color,
-  size,
-  rental_price:num("sPrice"),
-  status:"available",
-  notes:val("sNotes")
- }));
-
- const newCodes=rows.map(x=>x.code.toLowerCase());
- const existingCodes=allSuits.map(x=>String(x.code||"").toLowerCase());
-
- if(newCodes.some(x=>existingCodes.includes(x))){
-  message("يوجد كود مسجل من قبل. غيّر الكود الأساسي أو راجع المقاسات.");
-  return;
- }
-
+ const code=val("sCode"),name=val("sName"),color=val("sColor");
+ const sizes=[...document.querySelectorAll(".suit-size-input")].map(x=>x.value.trim()).filter(Boolean);
+ if(!code||!name){message("اكتب الكود الأساسي واسم الموديل");return;}
+ if(!sizes.length||sizes.some(s=>!Number.isFinite(Number(s))||Number(s)<=0)){message("راجع المقاسات");return;}
+ if(new Set(sizes).size!==sizes.length){message("لا تكرر نفس المقاس");return;}
+ const rows=sizes.map(size=>({code:`${code}-${size}`,name,color,size,rental_price:num("sPrice"),status:"available",notes:val("sNotes")}));
+ const existing=allSuits.map(x=>String(x.code||"").toLowerCase());
+ if(rows.some(x=>existing.includes(x.code.toLowerCase()))){message("يوجد كود مسجل من قبل");return;}
  const {error}=await db.from("suits").insert(rows);
- if(error){
-  message("لم يتم حفظ المقاسات: "+error.message);
-  return;
- }
-
+ if(error){message("لم يتم حفظ المقاسات: "+error.message);return;}
  ["sCode","sName","sColor","sPrice","sNotes"].forEach(id=>$(id).value="");
- resetSizeFields();
- message("تم حفظ "+sizes.length+" قطعة بالمقاسات: "+sizes.join("، "));
- await refreshAll();
+ resetSizeFields();message("تم حفظ "+sizes.length+" قطعة");await refreshAll();
 }
-
 function renderSuits(){
- $("suitList").innerHTML=allSuits.map(s=>`
- <div class="item">
-  <b>${esc(s.name)} - مقاس ${esc(s.size)}</b>
-  <div class="muted">الكود: ${esc(s.code)} | اللون: ${esc(s.color)} | الإيجار: ${esc(s.rental_price)}</div>
-  <div class="${isAvailable(s)?"good":"gold"}">${isAvailable(s)?"متاحة":"مؤجرة"}</div>
- </div>`).join("")||"لا توجد بدلات مسجلة";
+ $("suitList").innerHTML=allSuits.map(s=>`<div class="item"><b>${esc(s.name)} - مقاس ${esc(s.size)}</b><div class="muted">الكود: ${esc(s.code)} | اللون: ${esc(s.color)} | الإيجار: ${esc(s.rental_price)}</div><div class="${isAvailable(s)?"good":"gold"}">${isAvailable(s)?"متاحة":"مؤجرة"}</div></div>`).join("")||"لا توجد بدلات مسجلة";
 }
-
 async function addCustomer(){
- if(!val("cName")){
-  message("اكتب اسم العميل");
-  return;
- }
- const {error}=await db.from("customers").insert([{
-  name:val("cName"),
-  phone:val("cPhone"),
-  address:val("cAddress"),
-  notes:val("cNotes")
- }]);
- if(error){
-  message("لم يتم حفظ العميل: "+error.message);
-  return;
- }
+ if(!val("cName")){message("اكتب اسم العميل");return;}
+ const {error}=await db.from("customers").insert([{name:val("cName"),phone:val("cPhone"),address:val("cAddress"),notes:val("cNotes")}]);
+ if(error){message("لم يتم حفظ العميل: "+error.message);return;}
  ["cName","cPhone","cAddress","cNotes"].forEach(id=>$(id).value="");
- message("تم حفظ العميل");
- await refreshAll();
+ message("تم حفظ العميل");await refreshAll();
 }
-
 function renderCustomers(){
  const q=val("customerSearch").toLowerCase();
- const list=allCustomers.filter(c=>
-  (c.name||"").toLowerCase().includes(q)||
-  (c.phone||"").includes(q)
- );
- $("customerList").innerHTML=list.map(c=>`
- <div class="item">
-  <b>${esc(c.name)}</b>
-  <div class="muted">${esc(c.phone)} - ${esc(c.address)}</div>
- </div>`).join("")||"لا يوجد عملاء";
+ const list=allCustomers.filter(c=>(c.name||"").toLowerCase().includes(q)||(c.phone||"").includes(q));
+ $("customerList").innerHTML=list.map(c=>`<div class="item"><b>${esc(c.name)}</b><div class="muted">${esc(c.phone)} - ${esc(c.address)}</div></div>`).join("")||"لا يوجد عملاء";
 }
-
-function toggleNewCustomer(){
- $("newCustomerBox").classList.toggle("hidden");
- $("rCustomer").value="";
-}
-
-function isAvailable(s){
- return s.status==="available"||s.status==="متاحة";
-}
-
-function modelKey(s){
- return (s.name||"").trim()+"|||"+(s.color||"").trim();
-}
-
+function toggleNewCustomer(){$("newCustomerBox").classList.toggle("hidden");$("rCustomer").value="";}
+function isAvailable(s){return s.status==="available"||s.status==="متاحة";}
+function modelKey(s){return (s.name||"").trim()+"|||"+(s.color||"").trim();}
 function fillRentalOptions(){
- $("rCustomer").innerHTML='<option value="">اختر عميل مسجل</option>'+
- allCustomers.map(c=>
-  `<option value="${esc(c.id)}">${esc(c.name)} - ${esc(c.phone)}</option>`
- ).join("");
-
+ $("rCustomer").innerHTML='<option value="">اختر عميل مسجل</option>'+allCustomers.map(c=>`<option value="${esc(c.id)}">${esc(c.name)} - ${esc(c.phone)}</option>`).join("");
  const available=allSuits.filter(isAvailable);
  const models=[...new Map(available.map(s=>[modelKey(s),s])).values()];
-
- $("rModel").innerHTML='<option value="">اختر الموديل المتاح</option>'+
- models.map(s=>
-  `<option value="${esc(modelKey(s))}">${esc(s.name)} - ${esc(s.color||"بدون لون")}</option>`
- ).join("");
-
- $("rSize").innerHTML='<option value="">اختر الموديل أولًا</option>';
- $("rSize").disabled=true;
- $("sizeInfo").textContent="";
+ $("rModel").innerHTML='<option value="">اختر الموديل المتاح</option>'+models.map(s=>`<option value="${esc(modelKey(s))}">${esc(s.name)} - ${esc(s.color||"بدون لون")}</option>`).join("");
+ $("rSize").innerHTML='<option value="">اختر الموديل أولًا</option>';$("rSize").disabled=true;$("sizeInfo").textContent="";
 }
-
 $("rModel").addEventListener("change",()=>{
- const key=$("rModel").value;
- const sizes=allSuits.filter(s=>isAvailable(s)&&modelKey(s)===key);
-
+ const key=$("rModel").value,sizes=allSuits.filter(s=>isAvailable(s)&&modelKey(s)===key);
  $("rSize").disabled=!key;
- $("rSize").innerHTML='<option value="">اختر المقاس المطلوب</option>'+
- sizes.map(s=>
-  `<option value="${esc(s.id)}">${esc(s.size)} - كود ${esc(s.code)}</option>`
- ).join("");
-
- $("sizeInfo").textContent=key?
-  "المقاسات المتاحة لهذا الموديل: "+sizes.map(s=>s.size).join("، "):"";
-
+ $("rSize").innerHTML='<option value="">اختر المقاس المطلوب</option>'+sizes.map(s=>`<option value="${esc(s.id)}">${esc(s.size)} - كود ${esc(s.code)}</option>`).join("");
+ $("sizeInfo").textContent=key?"المقاسات المتاحة: "+sizes.map(s=>s.size).join("، "):"";
  $("rPrice").value="";
 });
-
 $("rSize").addEventListener("change",()=>{
- const suit=allSuits.find(s=>s.id===$("rSize").value);
- if(suit)$("rPrice").value=suit.rental_price||"";
+ const suit=allSuits.find(s=>s.id===$("rSize").value);if(suit)$("rPrice").value=suit.rental_price||"";
 });
-
 async function createRental(){
- let customerId=val("rCustomer");
- const suitId=val("rSize");
-
- if(!suitId){
-  message("اختر موديل البدلة ثم المقاس");
-  return;
- }
-
+ let customerId=val("rCustomer");const suitId=val("rSize");
+ if(!suitId){message("اختر موديل البدلة ثم المقاس");return;}
  if($("newCustomerBox").classList.contains("hidden")){
-  if(!customerId){
-   message("اختر عميلًا أو أضف عميلًا جديدًا");
-   return;
-  }
+  if(!customerId){message("اختر عميلًا أو أضف عميلًا جديدًا");return;}
  }else{
-  const name=val("newCustomerName");
-  if(!name){
-   message("اكتب اسم العميل الجديد");
-   return;
-  }
-
-  const {data,error}=await db.from("customers").insert([{
-   name,
-   phone:val("newCustomerPhone"),
-   address:val("newCustomerAddress")
-  }]).select().single();
-
-  if(error){
-   message("تعذر حفظ العميل الجديد: "+error.message);
-   return;
-  }
-
-  customerId=data.id;
-  allCustomers.unshift(data);
+  const name=val("newCustomerName");if(!name){message("اكتب اسم العميل الجديد");return;}
+  const {data,error}=await db.from("customers").insert([{name,phone:val("newCustomerPhone"),address:val("newCustomerAddress")}]).select().single();
+  if(error){message("تعذر حفظ العميل الجديد: "+error.message);return;}
+  customerId=data.id;allCustomers.unshift(data);
  }
-
  const suit=allSuits.find(s=>s.id===suitId);
- if(!suit||!isAvailable(suit)){
-  message("المقاس المحدد لم يعد متاحًا");
-  return;
- }
-
- const rentalDate=val("rDate");
- const dueDate=val("rDue");
-
- if(!rentalDate||!dueDate){
-  message("حدد تاريخ الاستلام والتسليم");
-  return;
- }
- if(dueDate<rentalDate){
-  message("تاريخ التسليم يجب أن يكون بعد الاستلام");
-  return;
- }
-
- const price=num("rPrice");
- const deposit=num("rDeposit");
- const paid=num("rPaid");
-
- if(price<0||deposit<0||paid<0||deposit>price||paid>price){
-  message("راجع المبالغ المدخلة");
-  return;
- }
-
+ if(!suit||!isAvailable(suit)){message("المقاس المحدد لم يعد متاحًا");return;}
+ const rentalDate=val("rDate"),dueDate=val("rDue");
+ if(!rentalDate||!dueDate){message("حدد تاريخ الاستلام والتسليم");return;}
+ if(dueDate<rentalDate){message("تاريخ التسليم يجب أن يكون بعد الاستلام");return;}
+ const price=num("rPrice"),deposit=num("rDeposit"),paid=num("rPaid");
+ if(price<0||deposit<0||paid<0||deposit>price||paid>price){message("راجع المبالغ المدخلة");return;}
  const contractNumber="TUX-"+Date.now();
-
- const row={
-  contract_number:contractNumber,
-  customer_id:customerId,
-  suit_id:suitId,
-  rental_date:rentalDate,
-  due_date:dueDate,
-  rental_price:price,
-  deposit:deposit,
-  paid_amount:paid,
-  waist:num("rWaist")||null,
-  thigh:num("rThigh")||null,
-  length:num("rLength")||null,
-  notes:val("rNotes"),
-  status:"active"
- };
-
+ const row={contract_number:contractNumber,customer_id:customerId,suit_id:suitId,rental_date:rentalDate,due_date:dueDate,rental_price:price,deposit,paid_amount:paid,waist:num("rWaist")||null,thigh:num("rThigh")||null,length:num("rLength")||null,notes:val("rNotes"),status:"active"};
  const {error}=await db.from("rentals").insert([row]);
- if(error){
-  message("لم يتم حفظ العقد: "+error.message);
-  return;
- }
-
- const {error:updateError}=await db.from("suits")
-  .update({status:"rented"}).eq("id",suitId);
-
- if(updateError){
-  message("تم حفظ العقد، لكن تعذر تحديث حالة المقاس: "+updateError.message);
- }else{
-  message("تم حفظ العقد "+contractNumber+" بالمقاس "+suit.size);
- }
-
+ if(error){message("لم يتم حفظ العقد: "+error.message);return;}
+ const {error:updateError}=await db.from("suits").update({status:"rented"}).eq("id",suitId);
+ if(updateError)message("تم حفظ العقد، لكن تعذر تحديث حالة المقاس: "+updateError.message);
+ else message("تم حفظ العقد "+contractNumber+" بالمقاس "+suit.size);
  $("newCustomerBox").classList.add("hidden");
-
- [
-  "newCustomerName","newCustomerPhone","newCustomerAddress",
-  "rDate","rDue","rPrice","rDeposit","rPaid",
-  "rWaist","rThigh","rLength","rNotes"
- ].forEach(id=>$(id).value="");
-
- $("rCustomer").value="";
- $("rModel").value="";
- $("rSize").innerHTML='<option value="">اختر الموديل أولًا</option>';
- $("rSize").disabled=true;
-
- await refreshAll();
- show("rentals");
+ ["newCustomerName","newCustomerPhone","newCustomerAddress","rDate","rDue","rPrice","rDeposit","rPaid","rWaist","rThigh","rLength","rNotes"].forEach(id=>$(id).value="");
+ $("rCustomer").value="";$("rModel").value="";$("rSize").innerHTML='<option value="">اختر الموديل أولًا</option>';$("rSize").disabled=true;
+ await refreshAll();show("rentals");
 }
-
 function renderRentals(){
  $("rentalList").innerHTML=allRentals.map(r=>{
-  const c=allCustomers.find(x=>x.id===r.customer_id);
-  const s=allSuits.find(x=>x.id===r.suit_id);
-  const remaining=Math.max(0,Number(r.rental_price||0)-Number(r.paid_amount||0));
-  const active=r.status==="active";
-
-  return `<div class="item">
-   <b class="gold">عقد ${esc(r.contract_number)}</b>
-   <div>العميل: ${esc(c?.name||"غير معروف")} - ${esc(c?.phone||"")}</div>
-   <div>الموديل: ${esc(s?.name||"غير معروف")}</div>
-   <div><b class="gold">المقاس المحجوز: ${esc(s?.size||"غير معروف")}</b></div>
-   <div class="muted">كود القطعة: ${esc(s?.code||"")}</div>
-   <div class="muted">الاستلام: ${esc(r.rental_date)} | التسليم: ${esc(r.due_date)}</div>
-   <div>الإجمالي: ${esc(r.rental_price)} | المدفوع: ${esc(r.paid_amount)} | المتبقي: ${remaining}</div>
-   <div class="${active?"gold":"good"}">${active?"عقد نشط":"مكتمل"}</div>
-   <button class="invoice-btn" onclick="showInvoice('${esc(r.id)}')">عرض الفاتورة</button>
-   ${active?`<button class="danger" onclick="returnSuit('${esc(r.id)}','${esc(r.suit_id)}')">تأكيد استلام البدلة وإغلاق العقد</button>`:""}
-  </div>`;
+  const c=allCustomers.find(x=>x.id===r.customer_id),s=allSuits.find(x=>x.id===r.suit_id);
+  const remaining=Math.max(0,Number(r.rental_price||0)-Number(r.paid_amount||0)),active=r.status==="active";
+  return `<div class="item"><b class="gold">عقد ${esc(r.contract_number)}</b>
+  <div>العميل: ${esc(c?.name||"غير معروف")} - ${esc(c?.phone||"")}</div>
+  <div>الموديل: ${esc(s?.name||"غير معروف")}</div>
+  <div><b class="gold">المقاس المحجوز: ${esc(s?.size||"غير معروف")}</b></div>
+  <div class="muted">كود القطعة: ${esc(s?.code||"")}</div>
+  <div class="muted">الاستلام: ${esc(r.rental_date)} | التسليم: ${esc(r.due_date)}</div>
+  <div>الإجمالي: ${money(r.rental_price)} | المدفوع: ${money(r.paid_amount)} | المتبقي: ${money(remaining)}</div>
+  <div class="${active?"gold":"good"}">${active?"عقد نشط":"مكتمل"}</div>
+  <button class="invoice-btn" onclick="showInvoice('${esc(r.id)}')">عرض الفاتورة</button>
+  ${active?`<button class="danger" onclick="returnSuit('${esc(r.id)}','${esc(r.suit_id)}')">تأكيد استلام البدلة وإغلاق العقد</button>`:""}</div>`;
  }).join("")||"لا توجد عقود حتى الآن";
 }
 
 function showInvoice(rentalId){
- const r=allRentals.find(x=>x.id===rentalId);
- if(!r){
-  message("لم يتم العثور على العقد");
-  return;
- }
-
- const c=allCustomers.find(x=>x.id===r.customer_id);
- const s=allSuits.find(x=>x.id===r.suit_id);
-
- const total=Number(r.rental_price||0);
- const deposit=Number(r.deposit||0);
- const paid=Number(r.paid_amount||0);
- const remaining=Math.max(0,total-paid);
-
- const customerName=c?.name||"غير معروف";
- const phone=c?.phone||"غير مسجل";
- const suitName=s?.name||"غير معروف";
- const size=s?.size||"غير معروف";
- const suitCode=s?.code||"";
- const color=s?.color||"";
-
- // تجهيز رقم واتساب المصري
+ const r=allRentals.find(x=>x.id===rentalId);if(!r){message("لم يتم العثور على العقد");return;}
+ const c=allCustomers.find(x=>x.id===r.customer_id),s=allSuits.find(x=>x.id===r.suit_id);
+ const total=Number(r.rental_price||0),deposit=Number(r.deposit||0),paid=Number(r.paid_amount||0),remaining=Math.max(0,total-paid);
+ const customerName=c?.name||"غير معروف",phone=c?.phone||"غير مسجل",suitName=s?.name||"غير معروف",size=s?.size||"غير معروف",suitCode=s?.code||"",color=s?.color||"";
  currentInvoicePhone=String(c?.phone||"").replace(/\D/g,"");
-
- if(currentInvoicePhone.startsWith("00")){
-  currentInvoicePhone=currentInvoicePhone.substring(2);
- }else if(currentInvoicePhone.startsWith("0")){
-  currentInvoicePhone="20"+currentInvoicePhone.substring(1);
- }else if(currentInvoicePhone.startsWith("1")){
-  currentInvoicePhone="20"+currentInvoicePhone;
- }
-
- currentInvoiceText=
-`♛ TUX SUIT
+ if(currentInvoicePhone.startsWith("00"))currentInvoicePhone=currentInvoicePhone.substring(2);
+ else if(currentInvoicePhone.startsWith("0"))currentInvoicePhone="20"+currentInvoicePhone.substring(1);
+ else if(currentInvoicePhone.startsWith("1"))currentInvoicePhone="20"+currentInvoicePhone;
+ currentInvoiceText=`♛ TUX SUIT
 فاتورة تأجير بدل
 رقم العقد: ${r.contract_number}
 العميل: ${customerName}
@@ -652,166 +432,115 @@ function showInvoice(rentalId){
 المتبقي: ${remaining}
 TUX - منوف، طريق السرساوية، أمام مطعم تستو
 01025627799`;
-
- $("invoiceContent").innerHTML=`
- <div class="invoice-paper">
-  <div class="invoice-head">
-   <div class="invoice-logo">♛ TUX</div>
-   <strong>SUIT RENTAL</strong><br>
-   <small>تأجير بدل رجالي</small>
-  </div>
-
-  <div class="invoice-number">
-   <div>فاتورة إيجار رقم</div>
-   <strong>${esc(r.contract_number)}</strong>
-  </div>
-
-  <div class="invoice-section">
-   <h3>بيانات العميل</h3>
-   <div class="invoice-row"><span>اسم العميل</span><b>${esc(customerName)}</b></div>
-   <div class="invoice-row"><span>رقم الهاتف</span><b>${esc(phone)}</b></div>
-   <div class="invoice-row"><span>العنوان</span><b>${esc(c?.address||"—")}</b></div>
-  </div>
-
-  <div class="invoice-section">
-   <h3>تفاصيل البدلة</h3>
-   <div class="invoice-row"><span>الموديل</span><b>${esc(suitName)}</b></div>
-   <div class="invoice-row"><span>اللون</span><b>${esc(color||"—")}</b></div>
-   <div class="invoice-row"><span>المقاس</span><b>${esc(size)}</b></div>
-   <div class="invoice-row"><span>كود القطعة</span><b>${esc(suitCode)}</b></div>
-  </div>
-
-  <div class="invoice-section">
-   <h3>مواعيد الإيجار</h3>
-   <div class="invoice-row"><span>تاريخ الاستلام</span><b>${esc(r.rental_date)}</b></div>
-   <div class="invoice-row"><span>تاريخ التسليم</span><b>${esc(r.due_date)}</b></div>
-  </div>
-
-  <div class="invoice-total">
-   <div class="invoice-row"><span>إجمالي الإيجار</span><span>${total}</span></div>
-   <div class="invoice-row"><span>العربون</span><span>${deposit}</span></div>
-   <div class="invoice-row"><span>إجمالي المدفوع</span><span>${paid}</span></div>
-   <div class="invoice-row"><span>المبلغ المتبقي</span><span>${remaining}</span></div>
-  </div>
-
-  ${r.notes?`<div class="invoice-section"><h3>ملاحظات</h3><div>${esc(r.notes)}</div></div>`:""}
-
-  <div class="invoice-footer">
-   <strong>شكرًا لاختياركم TUX</strong>
-   <p>منوف - طريق السرساوية - أمام مطعم تستو</p>
-   <p>للتواصل: 01025627799</p>
-  </div>
+ $("invoiceContent").innerHTML=`<div class="invoice-paper">
+ <div class="invoice-head"><div class="invoice-logo">♛ TUX</div><strong>SUIT RENTAL</strong><br><small>تأجير بدل رجالي</small></div>
+ <div class="invoice-number"><div>فاتورة إيجار رقم</div><strong>${esc(r.contract_number)}</strong></div>
+ <div class="invoice-section"><h3>بيانات العميل</h3>
+ <div class="invoice-row"><span>اسم العميل</span><b>${esc(customerName)}</b></div>
+ <div class="invoice-row"><span>رقم الهاتف</span><b>${esc(phone)}</b></div>
+ <div class="invoice-row"><span>العنوان</span><b>${esc(c?.address||"—")}</b></div></div>
+ <div class="invoice-section"><h3>تفاصيل البدلة</h3>
+ <div class="invoice-row"><span>الموديل</span><b>${esc(suitName)}</b></div>
+ <div class="invoice-row"><span>اللون</span><b>${esc(color||"—")}</b></div>
+ <div class="invoice-row"><span>المقاس</span><b>${esc(size)}</b></div>
+ <div class="invoice-row"><span>كود القطعة</span><b>${esc(suitCode)}</b></div></div>
+ <div class="invoice-section"><h3>مواعيد الإيجار</h3>
+ <div class="invoice-row"><span>تاريخ الاستلام</span><b>${esc(r.rental_date)}</b></div>
+ <div class="invoice-row"><span>تاريخ التسليم</span><b>${esc(r.due_date)}</b></div></div>
+ <div class="invoice-total">
+ <div class="invoice-row"><span>إجمالي الإيجار</span><span>${money(total)}</span></div>
+ <div class="invoice-row"><span>العربون</span><span>${money(deposit)}</span></div>
+ <div class="invoice-row"><span>إجمالي المدفوع</span><span>${money(paid)}</span></div>
+ <div class="invoice-row"><span>المبلغ المتبقي</span><span>${money(remaining)}</span></div></div>
+ ${r.notes?`<div class="invoice-section"><h3>ملاحظات</h3><div>${esc(r.notes)}</div></div>`:""}
+ <div class="invoice-footer"><strong>شكرًا لاختياركم TUX</strong><p>منوف - طريق السرساوية - أمام مطعم تستو</p><p>للتواصل: 01025627799</p></div>
  </div>`;
-
  show("invoice");
 }
-
 function sendInvoiceWhatsApp(){
- if(!currentInvoiceText){
-  message("افتح الفاتورة أولًا");
-  return;
- }
-
- if(!currentInvoicePhone||currentInvoicePhone.length<12){
-  message("رقم العميل غير مسجل بشكل صحيح. راجع بيانات الهاتف.");
-  return;
- }
-
- const url="https://wa.me/"+currentInvoicePhone+
-  "?text="+encodeURIComponent(currentInvoiceText);
-
- window.location.href=url;
+ if(!currentInvoiceText){message("افتح الفاتورة أولًا");return;}
+ if(!currentInvoicePhone||currentInvoicePhone.length<12){message("رقم العميل غير مسجل بشكل صحيح. راجع بيانات الهاتف.");return;}
+ window.location.href="https://wa.me/"+currentInvoicePhone+"?text="+encodeURIComponent(currentInvoiceText);
 }
-
 function printInvoice(){
  const invoice=$("invoiceContent").innerHTML;
-
- if(!invoice){
-  message("افتح الفاتورة أولًا");
-  return;
- }
-
- // فتح نافذة الطباعة مباشرة من ضغطة المستخدم
- const printWindow=window.open("","_blank");
-
- if(!printWindow){
-  message("المتصفح منع نافذة الطباعة. اسمح بالنوافذ المنبثقة ثم حاول مرة أخرى.");
-  return;
- }
-
- const printHTML=`
- <!DOCTYPE html>
- <html lang="ar" dir="rtl">
- <head>
- <meta charset="UTF-8">
- <meta name="viewport" content="width=device-width,initial-scale=1">
- <title>TUX Invoice</title>
- <style>
- *{box-sizing:border-box}
- body{font-family:Arial,sans-serif;background:white;color:#222;margin:0;padding:12px}
- .invoice-paper{background:#fff;color:#222;border:3px solid #c5a34f;padding:20px;margin:0 auto;max-width:800px}
- .invoice-head{text-align:center;border-bottom:2px solid #c5a34f;padding-bottom:15px}
- .invoice-logo{font-size:38px;font-weight:bold;color:#a17d2d;letter-spacing:5px}
- .invoice-head small{color:#555}
- .invoice-number{background:#171717;color:#e0bd63;padding:12px;border-radius:8px;text-align:center;margin:15px 0}
- .invoice-number strong{font-size:20px}
- .invoice-section{border-bottom:1px solid #ddd;padding:12px 0}
- .invoice-section h3{color:#99752b;margin:0 0 10px}
- .invoice-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed #ddd}
- .invoice-row span:first-child{color:#666}
- .invoice-total{background:#171717;color:white;border-radius:8px;padding:12px;margin-top:12px}
- .invoice-total .invoice-row{border-color:#555}
- .invoice-total .invoice-row span:last-child{color:#e0bd63;font-weight:bold}
- .invoice-footer{text-align:center;color:#555;font-size:13px;padding-top:15px}
- @page{size:auto;margin:10mm}
- @media print{
-  body{padding:0}
-  .invoice-paper{border:2px solid #c5a34f}
- }
- </style>
- </head>
- <body>
- ${invoice}
- </body>
- </html>`;
-
- printWindow.document.open();
- printWindow.document.write(printHTML);
- printWindow.document.close();
-
- setTimeout(()=>{
-  printWindow.focus();
-  printWindow.print();
- },700);
+ if(!invoice){message("افتح الفاتورة أولًا");return;}
+ const w=window.open("","_blank");
+ if(!w){message("اسمح بالنوافذ المنبثقة ثم حاول مرة أخرى");return;}
+ w.document.open();
+ w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TUX Invoice</title>
+ <style>body{font-family:Arial;background:white;color:#222;padding:12px}.invoice-paper{border:3px solid #c5a34f;padding:20px;max-width:800px;margin:auto}.invoice-head{text-align:center;border-bottom:2px solid #c5a34f;padding-bottom:15px}.invoice-logo{font-size:38px;font-weight:bold;color:#a17d2d}.invoice-number,.invoice-total{background:#171717;color:#e0bd63;padding:12px;margin:15px 0}.invoice-number{text-align:center}.invoice-section{border-bottom:1px solid #ddd;padding:12px 0}.invoice-section h3{color:#99752b}.invoice-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed #ddd}.invoice-total .invoice-row{border-color:#555}.invoice-footer{text-align:center;color:#555;padding-top:15px}@page{margin:10mm}</style></head><body>${invoice}</body></html>`);
+ w.document.close();
+ setTimeout(()=>{w.focus();w.print();},700);
 }
-
 async function returnSuit(rentalId,suitId){
  if(!confirm("تأكيد استلام البدلة وإغلاق العقد؟"))return;
-
- const {error}=await db.from("rentals").update({
-  status:"completed",
-  returned_at:new Date().toISOString()
- }).eq("id",rentalId);
-
- if(error){
-  message("تعذر تحديث العقد: "+error.message);
-  return;
- }
-
- const {error:suitError}=await db.from("suits")
-  .update({status:"available"}).eq("id",suitId);
-
- if(suitError){
-  message("تم إغلاق العقد لكن تعذر تحديث حالة المقاس: "+suitError.message);
- }else{
-  message("تم استلام المقاس وإغلاق العقد");
- }
-
+ const {error}=await db.from("rentals").update({status:"completed",returned_at:new Date().toISOString()}).eq("id",rentalId);
+ if(error){message("تعذر تحديث العقد: "+error.message);return;}
+ const {error:suitError}=await db.from("suits").update({status:"available"}).eq("id",suitId);
+ if(suitError)message("تم إغلاق العقد لكن تعذر تحديث حالة المقاس: "+suitError.message);
+ else message("تم استلام المقاس وإغلاق العقد");
  await refreshAll();
 }
 
-resetSizeFields();
+/* الحسابات والمصروفات */
+async function loadAccounts(){
+ $("eDate").value=$("eDate").value||today();
+ const from=val("reportFrom"),to=val("reportTo");
+ let rq=db.from("rentals").select("rental_date,paid_amount,rental_price,status");
+ let eq=db.from("expenses").select("*").order("expense_date",{ascending:false});
+ if(from)rq=rq.gte("rental_date",from);
+ if(to)rq=rq.lte("rental_date",to);
+ if(from)eq=eq.gte("expense_date",from);
+ if(to)eq=eq.lte("expense_date",to);
+ const [r,e]=await Promise.all([rq,eq]);
+ if(r.error||e.error){
+  message("تعذر تحميل الحسابات: "+(r.error||e.error).message);
+  return;
+ }
+ allExpenses=e.data||[];
+ const income=(r.data||[]).reduce((sum,x)=>sum+Number(x.paid_amount||0),0);
+ const expenses=allExpenses.reduce((sum,x)=>sum+Number(x.amount||0),0);
+ const remaining=(r.data||[]).reduce((sum,x)=>sum+Math.max(0,Number(x.rental_price||0)-Number(x.paid_amount||0)),0);
+ $("reportIncome").textContent=money(income);
+ $("reportExpenses").textContent=money(expenses);
+ $("reportNet").textContent=money(income-expenses);
+ $("reportRemaining").textContent=money(remaining);
+ renderExpenses();
+}
+function resetReport(){
+ $("reportFrom").value="";$("reportTo").value="";loadAccounts();
+}
+async function addExpense(){
+ const title=val("eTitle"),category=val("eCategory"),amount=num("eAmount"),date=val("eDate")||today();
+ if(!title){message("اكتب اسم المصروف");return;}
+ if(!Number.isFinite(amount)||amount<=0){message("اكتب مبلغًا صحيحًا");return;}
+ const {error}=await db.from("expenses").insert([{title,category,amount,expense_date:date,notes:val("eNotes")}]);
+ if(error){message("لم يتم حفظ المصروف: "+error.message);return;}
+ ["eTitle","eAmount","eNotes"].forEach(id=>$(id).value="");
+ $("eDate").value=today();
+ message("تم حفظ المصروف بنجاح");
+ await loadAccounts();
+}
+function renderExpenses(){
+ $("expenseList").innerHTML=allExpenses.map(e=>`<div class="item">
+ <b class="gold">${esc(e.title)}</b>
+ <div>التصنيف: ${esc(e.category)}</div>
+ <div>المبلغ: ${money(e.amount)}</div>
+ <div class="muted">التاريخ: ${esc(e.expense_date)}</div>
+ ${e.notes?`<div class="muted">${esc(e.notes)}</div>`:""}
+ <button class="danger" onclick="deleteExpense('${esc(e.id)}')">حذف المصروف</button>
+ </div>`).join("")||"لا توجد مصروفات في هذه الفترة";
+}
+async function deleteExpense(id){
+ if(!confirm("هل تريد حذف هذا المصروف؟"))return;
+ const {error}=await db.from("expenses").delete().eq("id",id);
+ if(error){message("تعذر حذف المصروف: "+error.message);return;}
+ message("تم حذف المصروف");await loadAccounts();
+}
 
+resetSizeFields();
+$("eDate").value=today();
 (async()=>{
  const {data:{session}}=await db.auth.getSession();
  if(session)await startApp();
