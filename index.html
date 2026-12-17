@@ -18,9 +18,10 @@ h2{color:#d6b45c}
 .number{font-size:27px;color:#d6b45c;font-weight:bold}
 input,textarea,select{width:100%;padding:13px;margin:7px 0;background:#202020;border:1px solid #555;border-radius:8px;color:white;font-size:16px}
 button{background:#c9a449;color:#111;border:0;padding:14px;border-radius:8px;font-weight:bold;width:100%;margin-top:12px;font-size:16px}
-#status{color:#d6b45c;line-height:1.7}
+#statusMessage,#loginMessage{color:#d6b45c;line-height:1.7}
 .suit{border-bottom:1px solid #514322;padding:12px;text-align:right;line-height:1.8}
 footer{text-align:center;color:#888;padding:25px}
+.hidden{display:none}
 </style>
 </head>
 <body>
@@ -31,6 +32,19 @@ footer{text-align:center;color:#888;padding:25px}
 </header>
 
 <main>
+<section id="login">
+<h2>تسجيل دخول المدير</h2>
+<div class="card">
+<input id="email" type="email" placeholder="البريد الإلكتروني">
+<input id="password" type="password" placeholder="كلمة المرور">
+<button id="loginButton">دخول</button>
+<p id="loginMessage"></p>
+</div>
+</section>
+
+<section id="app" class="hidden">
+<button id="logout">تسجيل الخروج</button>
+
 <h2>لوحة التحكم</h2>
 <div class="cards">
 <div class="card">إجمالي البدل<div class="number" id="total">0</div></div>
@@ -48,27 +62,26 @@ footer{text-align:center;color:#888;padding:25px}
 
 <h2>إضافة بدلة جديدة</h2>
 <div class="card">
-
 <input id="code" placeholder="كود البدلة">
 <input id="name" placeholder="اسم أو موديل البدلة">
 <input id="color" placeholder="اللون">
 <input id="size" placeholder="المقاس العام مثال: 48 أو 50 أو 52">
 <input id="price" type="number" min="0" placeholder="سعر الإيجار">
 
-<select id="status">
+<select id="suitStatus">
 <option value="available">متاحة</option>
 <option value="rented">مؤجرة</option>
 <option value="maintenance">صيانة</option>
 </select>
 
 <textarea id="notes" placeholder="ملاحظات"></textarea>
-
 <button id="add">حفظ البدلة</button>
 <p id="statusMessage"></p>
 </div>
 
 <h2>البدل المسجلة</h2>
 <div class="card" id="suits">جاري تحميل البدل...</div>
+</section>
 </main>
 
 <footer>TUX SUIT © 2026</footer>
@@ -77,100 +90,143 @@ footer{text-align:center;color:#888;padding:25px}
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const db = createClient(
-  "https://nvzqakwslbammhoxnrxv.supabase.co",
-  "sb_publishable_wunmcDTg8lZmyD15KXpmDA_5OS4G3q0"
+ "https://nvzqakwslbammhoxnrxv.supabase.co",
+ "sb_publishable_wunmcDTg8lZmyD15KXpmDA_5OS4G3q0"
 );
 
-const message = document.getElementById("statusMessage");
+const login = document.getElementById("login");
+const app = document.getElementById("app");
+const loginMessage = document.getElementById("loginMessage");
+const statusMessage = document.getElementById("statusMessage");
 const list = document.getElementById("suits");
 
 async function loadSuits(){
-  list.textContent = "جاري تحميل البدل...";
+ list.textContent = "جاري تحميل البدل...";
 
-  const {data,error} = await db
-    .from("suits")
-    .select("id,code,name,color,size,rental_price,status,notes")
-    .order("created_at",{ascending:false});
+ const {data,error} = await db.from("suits")
+ .select("id,code,name,color,size,rental_price,status,notes")
+ .order("created_at",{ascending:false});
 
-  if(error){
-    list.textContent = "خطأ في تحميل البيانات: " + error.message;
-    return;
-  }
+ if(error){
+  list.textContent = "خطأ في تحميل البيانات: " + error.message;
+  return;
+ }
 
-  document.getElementById("total").textContent = data.length;
-  document.getElementById("available").textContent =
-    data.filter(s => s.status === "available").length;
+ document.getElementById("total").textContent = data.length;
+ document.getElementById("available").textContent =
+ data.filter(s=>s.status==="available").length;
 
-  list.innerHTML = "";
+ list.innerHTML = "";
 
-  if(data.length === 0){
-    list.textContent = "لا توجد بدل مسجلة حتى الآن";
-    return;
-  }
+ if(data.length===0){
+  list.textContent = "لا توجد بدل مسجلة حتى الآن";
+  return;
+ }
 
-  data.forEach(s => {
-    const item = document.createElement("div");
-    item.className = "suit";
+ data.forEach(s=>{
+  const item=document.createElement("div");
+  item.className="suit";
 
-    const title = document.createElement("strong");
-    title.textContent = (s.code || "") + " - " + (s.name || "");
+  const title=document.createElement("strong");
+  title.textContent=(s.code||"")+" - "+(s.name||"");
 
-    const details = document.createElement("div");
-    details.textContent =
-      "اللون: " + (s.color || "-") +
-      " | المقاس: " + (s.size || "-") +
-      " | الإيجار: " + (s.rental_price ?? 0) + " جنيه";
+  const details=document.createElement("div");
+  details.textContent="اللون: "+(s.color||"-")+
+  " | المقاس: "+(s.size||"-")+
+  " | الإيجار: "+(s.rental_price??0)+" جنيه";
 
-    const state = document.createElement("div");
-    state.textContent =
-      s.status === "available" ? "الحالة: متاحة" :
-      s.status === "rented" ? "الحالة: مؤجرة" :
-      "الحالة: صيانة";
+  const state=document.createElement("div");
+  state.textContent="الحالة: "+(s.status||"-");
 
-    item.append(title,details,state);
-    list.appendChild(item);
-  });
+  item.append(title,details,state);
+  list.appendChild(item);
+ });
 }
 
-document.getElementById("add").addEventListener("click",async()=>{
-  const button = document.getElementById("add");
+async function showSession(){
+ const {data} = await db.auth.getSession();
+ const loggedIn = !!data.session;
 
-  const suit = {
-    code: document.getElementById("code").value.trim(),
-    name: document.getElementById("name").value.trim(),
-    color: document.getElementById("color").value.trim(),
-    size: document.getElementById("size").value.trim(),
-    rental_price: Number(document.getElementById("price").value || 0),
-    status: document.getElementById("status").value,
-    notes: document.getElementById("notes").value.trim()
-  };
+ login.classList.toggle("hidden",loggedIn);
+ app.classList.toggle("hidden",!loggedIn);
 
-  if(!suit.code || !suit.name){
-    message.textContent = "اكتب كود البدلة واسمها أولاً";
-    return;
-  }
+ if(loggedIn) await loadSuits();
+}
 
-  button.disabled = true;
-  message.textContent = "جاري حفظ البدلة...";
+document.getElementById("loginButton").addEventListener("click",async()=>{
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
 
-  const {error} = await db.from("suits").insert([suit]);
+ if(!email||!password){
+  loginMessage.textContent="اكتب البريد الإلكتروني وكلمة المرور";
+  return;
+ }
 
-  button.disabled = false;
+ loginMessage.textContent="جاري تسجيل الدخول...";
 
-  if(error){
-    message.textContent = "لم يتم الحفظ: " + error.message;
-    return;
-  }
+ const {error}=await db.auth.signInWithPassword({email,password});
 
-  message.textContent = "تم حفظ البدلة بنجاح ❤️";
+ if(error){
+  loginMessage.textContent="تعذر الدخول: "+error.message;
+  return;
+ }
 
-  ["code","name","color","size","price","notes"]
-    .forEach(id => document.getElementById(id).value = "");
-
-  await loadSuits();
+ loginMessage.textContent="";
+ await showSession();
 });
 
-loadSuits();
+document.getElementById("logout").addEventListener("click",async()=>{
+ await db.auth.signOut();
+ await showSession();
+});
+
+document.getElementById("add").addEventListener("click",async()=>{
+ const button=document.getElementById("add");
+
+ const suit={
+  code:document.getElementById("code").value.trim(),
+  name:document.getElementById("name").value.trim(),
+  color:document.getElementById("color").value.trim(),
+  size:document.getElementById("size").value.trim(),
+  rental_price:Number(document.getElementById("price").value||0),
+  status:document.getElementById("suitStatus").value,
+  notes:document.getElementById("notes").value.trim()
+ };
+
+ if(!suit.code||!suit.name){
+  statusMessage.textContent="اكتب كود البدلة واسمها أولاً";
+  return;
+ }
+
+ button.disabled=true;
+ statusMessage.textContent="جاري الحفظ...";
+
+ const {error}=await db.from("suits").insert([suit]);
+
+ button.disabled=false;
+
+ if(error){
+  statusMessage.textContent="لم يتم الحفظ: "+error.message;
+  return;
+ }
+
+ statusMessage.textContent="تم حفظ البدلة بنجاح ❤️";
+
+ ["code","name","color","size","price","notes"]
+ .forEach(id=>document.getElementById(id).value="");
+
+ await loadSuits();
+});
+
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_OUT"){
+  login.classList.remove("hidden");
+  app.classList.add("hidden");
+ }
+});
+
+showSession();
 </script>
 </body>
 </html>
+
