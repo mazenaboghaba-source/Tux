@@ -1,0 +1,35 @@
+
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const SUPABASE_URL = "https://nvzqakwslbammhoxnrxv.supabase.co";
+const SUPABASE_KEY = "sb_publishable_wunmcDTg8lZmyD15KXpmDA_5OS4G3q0";
+
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function getSuits() {
+  const { data, error } = await db
+    .from("suits")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return data;
+}
+
+async function addSuit(suit) {
+  const { data, error } = await db
+    .from("suits")
+    .insert([suit])
+    .select();
+
+  if (error) throw error;
+  return data;
+}
+
+window.TUX = {
+  db,
+  getSuits,
+  addSuit
+};
+
+console.log("TUX database module loaded");
