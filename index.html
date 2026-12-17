@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TUX SUIT</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:#fff;font-family:Arial,sans-serif}
+header{background:#191919;padding:25px;text-align:center;border-bottom:2px solid #c9a449}
+h1{color:#d6b45c;margin:0;font-size:32px}
+header p{color:#bbb}
+main{padding:18px;max-width:700px;margin:auto}
+h2{color:#d6b45c}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#202020;border:1px solid #514322;border-radius:12px;padding:20px;text-align:center}
+.number{font-size:27px;color:#d6b45c;font-weight:bold}
+button{background:#c9a449;color:#111;border:0;padding:13px;border-radius:8px;font-weight:bold;width:100%;margin-top:12px;font-size:16px}
+input,textarea{width:100%;padding:13px;margin:7px 0;background:#202020;border:1px solid #555;border-radius:8px;color:white;font-size:16px}
+footer{text-align:center;color:#888;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>TUX SUIT</h1>
+<p>نظام إدارة محل تأجير البدل</p>
+</header>
+<main>
+<h2>لوحة التحكم</h2>
+<div class="cards">
+<div class="card">إجمالي البدل<div class="number">0</div></div>
+<div class="card">العملاء<div class="number">0</div></div>
+<div class="card">الحجوزات<div class="number">0</div></div>
+<div class="card">المبالغ المتبقية<div class="number">0 ج</div></div>
+</div>
+<h2>بيانات المحل</h2>
+<div class="card">
+<strong>TUX SUIT</strong>
+<p>منوف – طريق السرساوية – أمام مطعم تستو</p>
+<p>01025627799</p>
+</div>
+<h2>إضافة بدلة جديدة</h2>
+<div class="card">
+<input placeholder="كود البدلة">
+<input placeholder="اسم البدلة">
+<input placeholder="اللون">
+<input placeholder="مقاس الصدر">
+<input placeholder="مقاس الوسط">
+<input placeholder="مقاس الفخذ">
+<input placeholder="الطول">
+<textarea placeholder="ملاحظات"></textarea>
+<button onclick="alert('سيتم تفعيل حفظ البيانات في الخطوة القادمة')">إضافة البدلة</button>
+</div>
+</main>
+<footer>TUX SUIT © 2026</footer>
+</body>
+</html>
