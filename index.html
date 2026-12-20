@@ -277,7 +277,7 @@ td{border-color:#EEEAE3!important;color:#34322D!important}
 <button class="action-card" onclick="showPage('accounts')"><span>ج.م</span>الحسابات<small>المدفوع والمصروفات</small></button>
 </div>
 <div class="panel tomorrow-deliveries">
-  <div class="home-section-title"><h2>بدلات التسليم بكرة</h2><span class="tag" id="tomorrowDeliveryCount">0 بدلة</span></div>
+  <div class="home-section-title"><h2>بدلات التسليم بعد بكرة</h2><span class="tag" id="tomorrowDeliveryCount">0 بدلة</span></div>
   <p class="sub" id="tomorrowDeliveryDate">البدلات المطلوب خروجها من المحل غدًا</p>
   <div id="tomorrowDeliveriesList"><div class="empty">جاري تحميل المواعيد...</div></div>
 </div>
@@ -320,7 +320,7 @@ let suits=[],customers=[],rentals=[],expenses=[],preparations=[],shop={},current
 const $=id=>document.getElementById(id),val=id=>$(id).value.trim(),num=id=>Number($(id).value)||0;
 const today=()=>{let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const addDays=(date,days)=>{let d=new Date(date+"T12:00:00");d.setDate(d.getDate()+days);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-const tomorrowDate=()=>addDays(today(),1),money=n=>(Number(n)||0).toLocaleString("en-US")+" ج.م";
+const tomorrowDate=()=>addDays(today(),1),dayAfterTomorrowDate=()=>addDays(today(),2),money=n=>(Number(n)||0).toLocaleString("en-US")+" ج.م";
 const dateView=s=>{if(!s)return"—";let p=String(s).slice(0,10).split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:s};
 function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function toast(s){$("toast").textContent=s;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",3500)}
@@ -372,7 +372,7 @@ function renderMovement(){if(!$("movementDate").value)return;let date=$("movemen
 function getPrepForRental(r){return preparations.find(p=>p.rental_id===r.id)||null}
 function rentalsForPrep(date){return rentals.filter(r=>r.rental_date===date&&isActive(r)).sort((a,b)=>(a.rental_date||"").localeCompare(b.rental_date||""))}
 function renderHomeTomorrowDeliveries(){
-  const date=tomorrowDate();
+  const date=dayAfterTomorrowDate();
   const list=rentals.filter(r=>r.rental_date===date&&isActive(r)).sort((a,b)=>(a.contract_number||"").localeCompare(b.contract_number||""));
   $("tomorrowDeliveryDate").textContent="موعد خروج البدلات: "+dateView(date);
   $("tomorrowDeliveryCount").textContent=list.length+" بدلة";
