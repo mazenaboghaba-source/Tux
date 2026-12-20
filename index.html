@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1428">
+<meta name="theme-color" content="#0b0a08">
 <title>TUX SUIT | إدارة المحل</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -60,6 +60,58 @@ th{color:#efd28e;background:#211b12}td{border-color:#302a20}
 @media(max-width:850px){main{padding:12px 10px 100px}.home-actions{gap:9px}.home-actions .action-card{min-height:100px;font-size:15px;padding:10px 5px}.grid{gap:8px}}
 </style>
 
+
+<style id="tux-mobile-ux-redesign">
+:root{--bg:#090909;--panel:#15130f;--gold:#c6a15b;--gold2:#f0d99d;--line:#46371f}
+body{background:radial-gradient(ellipse at 50% -15%,#302313 0,transparent 38%),#090909}
+header{height:62px;padding-inline:14px;background:#0b0a08f5;backdrop-filter:blur(14px)}
+.brand{font-size:21px}.brand small{font-size:8px}
+main{padding:22px clamp(12px,2.5vw,30px) 110px;max-width:1250px}
+.page>h1{font-size:24px;margin:4px 0 5px}.page>.sub{margin-bottom:16px}
+.panel{padding:16px;border-radius:16px;background:linear-gradient(145deg,#191611,#11100e);border-color:#44351f;box-shadow:0 8px 24px #0003}
+.home-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 2px 6px}
+.home-top h1{font-size:25px;margin-top:5px}.home-kicker{font-size:11px;color:var(--gold);letter-spacing:2px;font-weight:900}
+.home-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:15px 0 24px}
+.home-actions .action-card{position:relative;min-height:124px;padding:15px 10px;border-radius:17px;background:linear-gradient(150deg,#211b11,#15120d);border:1px solid #68502b;color:#f2d99b;box-shadow:0 8px 20px #0004;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:16px}
+.home-actions .action-card span{width:43px;height:43px;border-radius:13px;display:grid;place-items:center;background:#352817;color:#f2d99b;font-size:24px}
+.home-actions .action-card small{font-size:10px;font-weight:500;color:#b8aa8e}
+.home-actions .primary-action{background:linear-gradient(145deg,#d8b66b,#a47b36);color:#171108;border-color:#f0d99d}
+.home-actions .primary-action span{background:#5c431d;color:#fff0c6}.home-actions .primary-action small{color:#342510}
+.home-section-title{margin:5px 0 10px}.home-section-title h2{font-size:17px;margin:0;color:#f0d99d}
+.home-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.home-stats .stat{min-height:78px;padding:12px;border-radius:13px;background:#15130f;border-color:#3d301d;font-size:11px}
+.home-stats .stat b{font-size:20px;margin-top:3px}
+.more-stats{padding:0 14px}.more-stats summary,.home-details summary{cursor:pointer;list-style:none;color:#e9d29b;font-weight:800;padding:13px 0;display:flex;align-items:center;justify-content:space-between}
+.more-stats summary:after,.home-details summary:after{content:'＋';color:#c6a15b;font-size:18px}.more-stats[open] summary:after,.home-details[open] summary:after{content:'−'}
+.more-stats .grid{padding:0 0 13px;grid-template-columns:repeat(4,minmax(0,1fr))}.home-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tool-card{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:right;padding:15px;border-radius:14px;background:#17140f;border:1px solid #4d3b20;color:#f1d99d;font:inherit;cursor:pointer}
+.tool-card span{font-size:22px}.tool-card b{font-size:13px}.tool-card small{font-size:10px;color:#aaa08d}
+.home-details{margin-top:10px}.home-details>div,.home-details>.btn{margin-bottom:12px}
+.field{min-width:min(100%,150px)}
+input,select,textarea{min-height:46px;border-radius:11px;padding:12px;font-size:14px}
+.btn{min-height:42px;padding:10px 16px;border-radius:11px}
+.tablewrap{border:1px solid #3a2e1d;border-radius:12px;overscroll-behavior-x:contain}table{font-size:12px}th{position:sticky;top:0;z-index:1}
+#rentals>.panel:first-of-type{border-color:#69502a}#rentals>.panel:first-of-type>.panel{background:#100f0c!important;border-color:#3e321f}
+#rentals h3,#suits h3,#customers h3,#accounts h3{font-size:15px}
+.bottom-nav{display:none}
+@media(max-width:850px){
+ .layout{display:block}aside{display:none}main{padding:12px 11px calc(88px + env(safe-area-inset-bottom));}
+ .bottom-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:15;justify-content:space-around;gap:2px;padding:7px 5px calc(7px + env(safe-area-inset-bottom));background:#0d0c0bf5;border-top:1px solid #5a4527;backdrop-filter:blur(16px)}
+ .bottom-nav .navbtn{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0;padding:5px 1px;border-radius:10px;font-size:9px;white-space:nowrap}
+ .bottom-nav .navbtn span{font-size:18px;line-height:21px}.bottom-nav .navbtn.active{background:#2a2114;color:#f0d99d}
+ .home-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 20px}
+ .home-actions .action-card{min-height:112px;font-size:15px}.home-actions .action-card span{width:40px;height:40px}
+ .home-top h1{font-size:22px}.home-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .more-stats .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-tools{gap:8px}.tool-card{padding:12px}
+ .grid:not(.home-stats){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .row{gap:8px}.field{min-width:calc(50% - 8px)}
+ .tablewrap{max-width:100%;-webkit-overflow-scrolling:touch}table{min-width:620px}
+ .modal{padding:8px}.modalbox{padding:13px;max-height:94svh}
+}
+@media(max-width:370px){.bottom-nav .navbtn{font-size:8px}.home-top h1{font-size:20px}.home-actions .action-card{min-height:103px}}
+@media print{.bottom-nav{display:none!important}}
+</style>
+
 </head>
 <body>
 <section id="login"><div class="loginbox"><div class="crown">♛</div><div class="logo">TUX</div><h2 style="text-align:center">إدارة محل البدلات</h2><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email"></div><div class="field"><label>كلمة المرور</label><input id="password" type="password"></div><button class="btn" style="width:100%" onclick="login()">تسجيل الدخول</button><p id="loginMsg" class="sub"></p></div></section>
@@ -68,12 +120,23 @@ th{color:#efd28e;background:#211b12}td{border-color:#302a20}
 <div class="layout">
 <aside><button class="navbtn active" onclick="showPage('home')">♛ الرئيسية</button><button class="navbtn" onclick="showPage('movement')">حركة البدلات</button><button class="navbtn" onclick="showPage('prep')">تجهيز البدلات</button><button class="navbtn" onclick="showPage('suits')">البدلات</button><button class="navbtn" onclick="showPage('customers')">العملاء</button><button class="navbtn" onclick="showPage('rentals')">العقود</button><button class="navbtn" onclick="showPage('accounts')">الحسابات</button><button class="navbtn" onclick="showPage('settings')">الإعدادات</button></aside>
 <main>
-<section id="home" class="page active"><div class="hero"><div class="hero-content"><div class="crown" style="text-align:right">♛</div><div class="hero-label">ELEGANCE • STYLE • TUX</div><h2>TUX SUIT</h2><p>أناقة تليق بيك.. وإدارة أسهل لمحلّك</p><button class="btn" onclick="showPage('rentals')">＋ إنشاء عقد جديد</button></div></div>
-<div class="home-section-title"><h1 style="font-size:21px;margin-top:20px">لوحة التحكم</h1><span class="tag" id="homeDate"></span></div><p class="sub">ملخص حركة محل TUX</p>
-<div class="grid"><div class="stat">إجمالي البدلات<b id="stSuits">0</b></div><div class="stat">البدلات المتاحة<b id="stAvailable">0</b></div><div class="stat">العملاء<b id="stCustomers">0</b></div><div class="stat">العقود النشطة<b id="stRentals">0</b></div><div class="stat">إجمالي العقود<b id="stRevenue">0</b></div><div class="stat">المدفوع<b id="stPaid">0</b></div><div class="stat">المتبقي<b id="stRemain">0</b></div><div class="stat">المتأخر<b id="stLate">0</b></div></div>
-<div class="home-actions"><button class="action-card" onclick="showPage('rentals')"><span>📄</span>عقد جديد</button><button class="action-card" onclick="showPage('customers')"><span>👥</span>العملاء</button><button class="action-card" onclick="showPage('suits')"><span>🧥</span>البدلات</button><button class="action-card" onclick="showPage('accounts')"><span>💰</span>الحسابات</button></div>
-<div class="panel" style="margin-top:10px"><h3>خدمات إضافية</h3><div class="row"><button class="btn secondary" onclick="showPage('movement')">👔 حركة البدلات</button><button class="btn secondary" onclick="showPage('prep')">📏 تجهيزات الترزي</button></div></div>
-<div class="panel"><div class="home-section-title"><h3>تجهيزات بكرة</h3><button class="btn secondary small" onclick="showPage('prep')">عرض الكل</button></div><div id="homePreparations"></div></div><div class="panel"><h3>تنبيهات التسليم</h3><div id="dueAlerts" class="notice"></div></div><div class="panel"><h3>بيانات المحل</h3><div id="shopInfo"></div></div></section>
+<section id="home" class="page active">
+<div class="home-top"><div><div class="home-kicker">♛ TUX SUIT</div><h1>أهلاً بيك في TUX</h1><p class="sub">إدارة محلك في خطوات بسيطة</p></div><span class="tag" id="homeDate"></span></div>
+<div class="home-actions">
+<button class="action-card primary-action" onclick="showPage('rentals')"><span>＋</span>عقد جديد<small>تسجيل عملية تأجير</small></button>
+<button class="action-card" onclick="showPage('customers')"><span>♙</span>العملاء<small>إضافة وبحث العملاء</small></button>
+<button class="action-card" onclick="showPage('suits')"><span>♧</span>البدلات<small>المخزون والموديلات</small></button>
+<button class="action-card" onclick="showPage('accounts')"><span>ج.م</span>الحسابات<small>المدفوع والمصروفات</small></button>
+</div>
+<div class="home-section-title"><h2>ملخص المحل</h2><span class="sub">نظرة سريعة على شغلك</span></div>
+<div class="grid home-stats"><div class="stat">العقود النشطة<b id="stRentals">0</b></div><div class="stat">البدلات المتاحة<b id="stAvailable">0</b></div><div class="stat">المدفوع<b id="stPaid">0</b></div><div class="stat">المتأخر<b id="stLate">0</b></div></div>
+<details class="panel more-stats"><summary>عرض باقي الإحصائيات</summary><div class="grid"><div class="stat">إجمالي البدلات<b id="stSuits">0</b></div><div class="stat">العملاء<b id="stCustomers">0</b></div><div class="stat">إجمالي العقود<b id="stRevenue">0</b></div><div class="stat">المتبقي<b id="stRemain">0</b></div></div></details>
+<div class="home-section-title section-gap"><h2>متابعة الشغل</h2></div>
+<div class="home-tools"><button class="tool-card" onclick="showPage('movement')"><span>👔</span><b>حركة البدلات</b><small>الخارج والراجع حسب التاريخ</small></button><button class="tool-card" onclick="showPage('prep')"><span>📏</span><b>تجهيزات الترزي</b><small>المقاسات وملاحظات التجهيز</small></button></div>
+<details class="panel home-details"><summary>تجهيزات بكرة</summary><div id="homePreparations"></div><button class="btn secondary small" onclick="showPage('prep')">فتح التجهيزات</button></details>
+<details class="panel home-details"><summary>تنبيهات التسليم</summary><div id="dueAlerts" class="notice"></div></details>
+<details class="panel home-details"><summary>بيانات المحل</summary><div id="shopInfo"></div><button class="btn secondary small" onclick="showPage('settings')">تعديل البيانات</button></details>
+</section>
 <section id="movement" class="page"><h1>حركة البدلات</h1><p class="sub">متابعة البدلات الخارجة والمرتجعة حسب التاريخ</p><div class="panel"><div class="row"><div class="field"><label>اختر التاريخ</label><input type="date" id="movementDate" onchange="renderMovement()"></div><div class="field"><label>عرض سريع</label><select id="movementQuick" onchange="quickMovement()"><option value="0">اليوم</option><option value="1">بكرة</option><option value="2">بعد بكرة</option></select></div></div></div><div class="panel"><h3 id="outTitle">البدلات الخارجة في هذا اليوم</h3><div class="tablewrap"><table><thead><tr><th>العميل</th><th>الهاتف</th><th>البدلة</th><th>العقد</th><th>الخروج</th><th>الرجوع</th><th>الحالة</th></tr></thead><tbody id="outBody"></tbody></table></div></div><div class="panel"><h3>البدلات المطلوب رجوعها في هذا اليوم</h3><div class="tablewrap"><table><thead><tr><th>العميل</th><th>الهاتف</th><th>البدلة</th><th>العقد</th><th>الرجوع</th><th>الحالة</th></tr></thead><tbody id="backBody"></tbody></table></div></div></section>
 <section id="prep" class="page"><h1>♛ تجهيزات البدلات</h1><p class="sub">قائمة الترزي مرتبة حسب يوم خروج البدلة من المحل</p><div class="panel"><h3>تجهيزات اليوم المحدد</h3><div class="field"><label>تاريخ خروج البدلة للعميل</label><input type="date" id="prepDate" onchange="renderPreparations()"></div><div class="notice">تظهر هنا البدلات التي ستخرج في التاريخ المحدد، مع بيانات العميل والمقاسات وملاحظات الترزي.</div></div><div class="panel"><div class="home-section-title"><h3 id="prepTitle">قائمة التجهيز</h3><span class="tag" id="prepCount">0 بدلة</span></div><div id="prepCards"></div></div></section>
 <section id="suits" class="page"><h1>إدارة البدلات</h1><div class="panel"><h3>إضافة بدلة</h3><div class="row"><div class="field"><label>كود الموديل</label><input id="sCode"></div><div class="field"><label>اسم الموديل</label><input id="sName"></div><div class="field"><label>اللون</label><input id="sColor"></div></div><div class="row"><div class="field"><label>المقاسات مفصولة بفاصلة</label><input id="sSizes" placeholder="48,50,52"></div><div class="field"><label>سعر الإيجار</label><input id="sPrice" type="number"></div></div><div class="field"><label>ملاحظات</label><textarea id="sNotes"></textarea></div><button class="btn" onclick="addSuit()">إضافة البدلات</button></div><div class="panel"><h3>المخزون</h3><input id="sSearch" placeholder="بحث" oninput="renderSuits()"><div class="tablewrap"><table><thead><tr><th>الكود</th><th>الموديل</th><th>اللون</th><th>المقاس</th><th>الإيجار</th><th>الحالة</th><th></th></tr></thead><tbody id="suitsBody"></tbody></table></div></div></section>
@@ -91,7 +154,7 @@ th{color:#efd28e;background:#211b12}td{border-color:#302a20}
 <section id="accounts" class="page"><h1>الحسابات</h1><div class="grid"><div class="stat">المدفوع<b id="accPaid">0</b></div><div class="stat">المصروفات<b id="accExpenses">0</b></div><div class="stat">الصافي<b id="accNet">0</b></div><div class="stat">المستحق<b id="accRemain">0</b></div></div><div class="panel"><h3>إضافة مصروف</h3><div class="row"><div class="field"><label>البيان</label><input id="eTitle"></div><div class="field"><label>المبلغ</label><input id="eAmount" type="number"></div><div class="field"><label>التاريخ</label><input id="eDate" type="date"></div></div><div class="field"><label>ملاحظات</label><input id="eNotes"></div><button class="btn" onclick="addExpense()">تسجيل المصروف</button></div><div class="panel"><h3>المصروفات</h3><div class="tablewrap"><table><thead><tr><th>البيان</th><th>المبلغ</th><th>التاريخ</th><th>ملاحظات</th><th></th></tr></thead><tbody id="expensesBody"></tbody></table></div></div></section>
 <section id="settings" class="page"><h1>إعدادات المحل</h1><div class="panel"><div class="field"><label>اسم المحل</label><input id="shopName" value="TUX SUIT"></div><div class="field"><label>العنوان</label><input id="shopAddress" value="منوف - طريق السرساوية - أمام مطعم تستو"></div><div class="field"><label>الهاتف</label><input id="shopPhone" value="01025627799"></div><button class="btn" onclick="saveSettings()">حفظ البيانات</button></div></section>
 </main></div>
-<nav class="bottom-nav"><button class="navbtn active" onclick="showPage('home')"><span>♛</span>الرئيسية</button><button class="navbtn" onclick="showPage('movement')"><span>👔</span>الحركة</button><button class="navbtn" onclick="showPage('prep')"><span>📏</span>التجهيز</button><button class="navbtn" onclick="showPage('rentals')"><span>📄</span>العقود</button><button class="navbtn" onclick="showPage('accounts')"><span>💰</span>الحسابات</button><button class="navbtn" onclick="showPage('suits')"><span>🧥</span>البدلات</button></nav>
+<nav class="bottom-nav"><button class="navbtn active" onclick="showPage('home')"><span>⌂</span>الرئيسية</button><button class="navbtn" onclick="showPage('rentals')"><span>＋</span>عقد جديد</button><button class="navbtn" onclick="showPage('customers')"><span>♙</span>العملاء</button><button class="navbtn" onclick="showPage('suits')"><span>♧</span>البدلات</button><button class="navbtn" onclick="showPage('accounts')"><span>ج.م</span>الحسابات</button></nav>
 </div>
 <div id="modal" class="modal"><div class="modalbox"><div class="row" style="justify-content:space-between"><h3 id="modalTitle">فاتورة</h3><button class="btn secondary" onclick="closeModal()">إغلاق</button></div><div id="modalContent"></div></div></div><div id="toast"></div>
 <script>
